@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { createOpaqueAuth } from "./auth-v2.mjs";
+import { syncEnv } from "./env.mjs";
 import { createVerificationMailer, createOnboarding, normalizedEmail } from "./onboarding.mjs";
 
 const derive = promisify(scrypt);
@@ -463,23 +464,23 @@ export function createSyncServer(databasePath, options = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const databasePath = process.env.FINESHELL_SYNC_DATABASE;
-  if (!databasePath) throw new Error("Set FINESHELL_SYNC_DATABASE to a persistent SQLite file");
-  const port = Number(process.env.FINESHELL_SYNC_PORT ?? 8787);
-  const host = process.env.FINESHELL_SYNC_HOST || "127.0.0.1";
-  const registration = process.env.FINESHELL_SYNC_REGISTRATION || "open";
-  const setupPath = process.env.FINESHELL_SYNC_OPAQUE_SETUP_FILE;
-  if (setupPath && process.env.FINESHELL_SYNC_OPAQUE_SETUP) throw new Error("Use one OPAQUE setup source");
-  const opaqueSetup = setupPath ? readFileSync(setupPath, "utf8").trim() : process.env.FINESHELL_SYNC_OPAQUE_SETUP?.trim();
+  const databasePath = syncEnv("DATABASE");
+  if (!databasePath) throw new Error("Set ZDSHELL_SYNC_DATABASE (or FINESHELL_SYNC_DATABASE) to a persistent SQLite file");
+  const port = Number(syncEnv("PORT") ?? 8787);
+  const host = syncEnv("HOST") || "127.0.0.1";
+  const registration = syncEnv("REGISTRATION") || "open";
+  const setupPath = syncEnv("OPAQUE_SETUP_FILE");
+  if (setupPath && syncEnv("OPAQUE_SETUP")) throw new Error("Use one OPAQUE setup source");
+  const opaqueSetup = setupPath ? readFileSync(setupPath, "utf8").trim() : syncEnv("OPAQUE_SETUP")?.trim();
   if (setupPath && !opaqueSetup) throw new Error("OPAQUE setup file is empty");
-  const recoveryEnabled = Boolean(opaqueSetup && process.env.FINESHELL_SYNC_MAIL_FROM);
+  const recoveryEnabled = Boolean(opaqueSetup && syncEnv("MAIL_FROM"));
   const mailer = registration === "invite" || recoveryEnabled ? createVerificationMailer(process.env) : undefined;
   const server = createSyncServer(databasePath, {
     registration,
     sendVerification: mailer,
     sendRecovery: recoveryEnabled ? (email, code) => mailer(email, code, "recovery") : undefined,
     opaqueSetup,
-    trustLoopbackProxy: process.env.FINESHELL_SYNC_TRUST_LOOPBACK_PROXY === "1",
+    trustLoopbackProxy: syncEnv("TRUST_LOOPBACK_PROXY") === "1",
   });
   server.listen(port, host, () => {
     console.log(`ZhanDu sync listening on ${host}:${port}`);

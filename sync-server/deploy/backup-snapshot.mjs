@@ -2,6 +2,7 @@ import { chmod, mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { backup, DatabaseSync } from "node:sqlite";
+import { syncEnv } from "../env.mjs";
 
 export async function createSnapshot(database, snapshot) {
   const source = new DatabaseSync(database, { readOnly: true });
@@ -37,9 +38,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
 async function main() {
   const [destination] = process.argv.slice(2);
-  const database = process.env.FINESHELL_SYNC_DATABASE;
+  const database = syncEnv("DATABASE");
   if (!database || !destination) {
-    throw new Error("Set FINESHELL_SYNC_DATABASE and pass a destination directory");
+    throw new Error("Set ZDSHELL_SYNC_DATABASE (or FINESHELL_SYNC_DATABASE) and pass a destination directory");
   }
 
   process.umask(0o077);

@@ -32,7 +32,7 @@ GitHub Actions 需要配置仓库密钥 `TAURI_SIGNING_PRIVATE_KEY`，用于生�
 
 签名密钥放在名为 `release` 的 GitHub Environment 中（`Release` 工作流的构建作业声明了 `environment: release`），并为该环境配置必需的审核人和仅允许 `main` 分支的部署规则，避免其他分支的构建读取签名私钥。
 
-如果签名私钥受密码保护，同时配置 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。仓库变量 `FINESHELL_RELEASE_PLATFORMS` 可设为 `windows`，仅发布 Windows x64 和 ARM64，校验阶段也会使用相同的平台范围。默认值 `all` 保留完整平台矩阵。
+如果签名私钥受密码保护，同时配置 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。仓库变量 `ZDSHELL_RELEASE_PLATFORMS`（旧名 `FINESHELL_RELEASE_PLATFORMS` 仍兼容）可设为 `windows`，仅发布 Windows x64 和 ARM64，校验阶段也会使用相同的平台范围。默认值 `all` 保留完整平台矩阵。
 
 仓库的 Actions 设置需要允许 GitHub Actions 创建 Pull Request。`main` 分支保护继续负责审核发布 PR，工作流不会直接向 `main` 提交。
 
@@ -74,7 +74,7 @@ Windows ARM64 可以分别缓存内置 OpenSSL 的头文件和静态库。缓存
 | `release_tag` | 草稿版本标签，例如 `v0.6.3` |
 | `release_commit` | 对应该草稿的 Release 构建运行所使用的完整 Git 提交 SHA |
 | `signer_tag` | 构建时线上客户端使用的正式版本标签。验收草稿时填写当前最新正式版 |
-| `platforms` | 与构建时的 `FINESHELL_RELEASE_PLATFORMS` 一致，完整平台选 `all`，仅 Windows 选 `windows` |
+| `platforms` | 与构建时的 `ZDSHELL_RELEASE_PLATFORMS` 一致，完整平台选 `all`，仅 Windows 选 `windows` |
 | `visibility` | 草稿选 `draft`。复核已公开版本时选 `public`，并填该版本升级来源的正式版标签 |
 
 流程核对发布提交及客户端公钥，逐件计算 SHA-256，验证更新包的 Tauri 签名和 `latest.json` 的平台、下载地址及签名，并检查 Debian 包的架构、版本与 CA 证书依赖。macOS 的 DMG 参与哈希核对，Tauri 签名验收使用实际 OTA 下载的 `.app.tar.gz`。
