@@ -22,6 +22,8 @@ Copy-Item -LiteralPath (Join-Path $Repository 'src/ai-tool-catalog.json') -Desti
 $libPath = Join-Path $src 'src/lib.rs'
 $lib = Get-Content -LiteralPath $libPath -Raw
 if (!$lib.Contains('.build(tauri::generate_context!())')) { throw 'Build entry has changed' }
+# 冒烟用独立的标识目录，不复制真实用户的旧数据目录。
+$lib = $lib.Replace('legacy_data::migrate_legacy_app_data()', 'Vec::<String>::new()')
 
 $lib = $lib.Replace('.build(tauri::generate_context!())', '.build(smoke_context())')
 $lib += @'
@@ -38,7 +40,7 @@ fn smoke_service(service: &str) -> String {
 
 fn smoke_context() -> tauri::Context<tauri::Wry> {
     let mut context = tauri::generate_context!();
-    let id = format!("com.fineshell.app.{}", smoke_profile());
+    let id = format!("com.zdshell.app.{}", smoke_profile());
     context.config_mut().identifier = id;
     context
 }
@@ -70,6 +72,8 @@ $oldProfile = $env:FINESHELL_SMOKE_PROFILE
 $oldWebView = $env:WEBVIEW2_USER_DATA_FOLDER
 $oldFlags = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
 $oldDevice = $env:ZHANDU_SMOKE_DEVICE_B_PID
+$oldLegacyKeyring = $env:ZDSHELL_DISABLE_LEGACY_KEYRING
+$env:ZDSHELL_DISABLE_LEGACY_KEYRING = '1'
 $apps = @()
 $ports = @()
 try {
@@ -98,5 +102,6 @@ try {
     $env:WEBVIEW2_USER_DATA_FOLDER = $oldWebView
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $oldFlags
     $env:ZHANDU_SMOKE_DEVICE_B_PID = $oldDevice
+    $env:ZDSHELL_DISABLE_LEGACY_KEYRING = $oldLegacyKeyring
     Write-Output "Test workspace: $root"
 }

@@ -17,6 +17,8 @@ use rand::{rngs::OsRng, RngCore};
 use serde::{Deserialize, Serialize};
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 
+use crate::keyring_compat;
+
 use self::{
     crypto::{
         decrypt_payload, encrypt_payload, generate_recovery_key, random_master_key,
@@ -30,8 +32,8 @@ use self::{
     },
 };
 
-const S3_CREDENTIAL_SERVICE: &str = "com.fineshell.app.cloud-backup-s3";
-const MASTER_KEY_SERVICE: &str = "com.fineshell.app.cloud-backup-key";
+const S3_CREDENTIAL_SERVICE: &str = "com.zdshell.app.cloud-backup-s3";
+const MASTER_KEY_SERVICE: &str = "com.zdshell.app.cloud-backup-key";
 const REPOSITORY_FILE: &str = "repository.json";
 
 #[derive(Default)]
@@ -165,19 +167,23 @@ fn master_key_entry(repository_id: &str) -> Result<keyring::Entry, String> {
 }
 
 fn load_s3_credentials(profile_id: &str) -> Result<S3CredentialValue, String> {
-    let value = s3_credential_entry(profile_id)?
-        .get_password()
-        .map_err(|error| match error {
-            keyring::Error::NoEntry => "尚未保存 S3 访问凭据".to_string(),
-            _ => format!("读取 S3 访问凭据失败：{error}"),
-        })?;
+    let value = keyring_compat::get(
+        &s3_credential_entry(profile_id)?,
+        S3_CREDENTIAL_SERVICE,
+        profile_id,
+    )
+    .map_err(|error| format!("读取 S3 访问凭据失败：{error}"))?
+    .ok_or_else(|| "尚未保存 S3 访问凭据".to_string())?;
     serde_json::from_str(&value).map_err(|_| "保存的 S3 访问凭据已损坏".to_string())
 }
 
 fn s3_credential_exists(profile_id: &str) -> Result<bool, String> {
-    match s3_credential_entry(profile_id)?.get_password() {
-        Ok(_) => Ok(true),
-        Err(keyring::Error::NoEntry) => Ok(false),
+    match keyring_compat::get(
+        &s3_credential_entry(profile_id)?,
+        S3_CREDENTIAL_SERVICE,
+        profile_id,
+    ) {
+        Ok(value) => Ok(value.is_some()),
         Err(error) => Err(format!("检查 S3 访问凭据失败：{error}")),
     }
 }
@@ -189,9 +195,13 @@ fn store_master_key(repository_id: &str, master_key: &[u8; 32]) -> Result<(), St
 }
 
 fn load_master_key(repository_id: &str) -> Result<Option<[u8; 32]>, String> {
-    let value = match master_key_entry(repository_id)?.get_password() {
-        Ok(value) => value,
-        Err(keyring::Error::NoEntry) => return Ok(None),
+    let value = match keyring_compat::get(
+        &master_key_entry(repository_id)?,
+        MASTER_KEY_SERVICE,
+        repository_id,
+    ) {
+        Ok(Some(value)) => value,
+        Ok(None) => return Ok(None),
         Err(error) => return Err(format!("读取备份主密钥失败：{error}")),
     };
     let decoded = STANDARD
@@ -357,7 +367,11 @@ pub(crate) fn cloud_backup_delete_s3_credentials(
 ) -> crate::protocol::CommandResult<()> {
     structured(
         "cloud_backup_delete_s3_credentials",
-        (|| match s3_credential_entry(profile_id.trim())?.delete_credential() {
+        (|| match keyring_compat::delete(
+            &s3_credential_entry(profile_id.trim())?,
+            S3_CREDENTIAL_SERVICE,
+            profile_id.trim(),
+        ) {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(format!("删除 S3 访问凭据失败：{error}")),
         })(),

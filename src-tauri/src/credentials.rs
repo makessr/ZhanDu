@@ -1,9 +1,11 @@
 #![allow(deprecated)] // from_message 兼容层，待内部模块改为结构化错误后移除。
 
-const SSH_PASSWORD_SERVICE: &str = "com.fineshell.app.ssh";
-const SSH_PRIVATE_KEY_PASSPHRASE_SERVICE: &str = "com.fineshell.app.ssh-key-passphrase";
-const PROXY_PASSWORD_SERVICE: &str = "com.fineshell.app.proxy";
-const AI_API_KEY_SERVICE: &str = "com.fineshell.app.ai-api-key";
+use crate::keyring_compat;
+
+const SSH_PASSWORD_SERVICE: &str = "com.zdshell.app.ssh";
+const SSH_PRIVATE_KEY_PASSPHRASE_SERVICE: &str = "com.zdshell.app.ssh-key-passphrase";
+const PROXY_PASSWORD_SERVICE: &str = "com.zdshell.app.proxy";
+const AI_API_KEY_SERVICE: &str = "com.zdshell.app.ai-api-key";
 const AI_API_KEY_ACCOUNT: &str = "default";
 
 #[derive(serde::Deserialize)]
@@ -43,6 +45,15 @@ fn proxy_password_entry(proxy_id: &str) -> Result<keyring::Entry, String> {
         .map_err(|error| format!("无法访问系统凭据库：{error}"))
 }
 
+fn backup_credential_service(kind: &str) -> Result<&'static str, String> {
+    match kind {
+        "hostPassword" => Ok(SSH_PASSWORD_SERVICE),
+        "privateKeyPassphrase" => Ok(SSH_PRIVATE_KEY_PASSPHRASE_SERVICE),
+        "proxyPassword" => Ok(PROXY_PASSWORD_SERVICE),
+        _ => Err("不支持的凭据类型".to_string()),
+    }
+}
+
 fn backup_credential_entry(kind: &str, owner_id: &str) -> Result<keyring::Entry, String> {
     match kind {
         "hostPassword" => password_entry(owner_id),
@@ -53,12 +64,10 @@ fn backup_credential_entry(kind: &str, owner_id: &str) -> Result<keyring::Entry,
 }
 
 pub(crate) fn read_backup_credential(kind: &str, owner_id: &str) -> Result<Option<String>, String> {
+    let service = backup_credential_service(kind)?;
     let entry = backup_credential_entry(kind, owner_id)?;
-    match entry.get_password() {
-        Ok(value) => Ok(Some(value)),
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(error) => Err(format!("读取系统凭据失败：{error}")),
-    }
+    keyring_compat::get(&entry, service, owner_id)
+        .map_err(|error| format!("读取系统凭据失败：{error}"))
 }
 
 pub(crate) fn restore_backup_credential(
@@ -78,8 +87,9 @@ pub(crate) fn restore_backup_credential(
 }
 
 pub(crate) fn delete_backup_credential(kind: &str, owner_id: &str) -> Result<(), String> {
+    let service = backup_credential_service(kind)?;
     changed_for_sync(
-        match backup_credential_entry(kind, owner_id)?.delete_credential() {
+        match keyring_compat::delete(&backup_credential_entry(kind, owner_id)?, service, owner_id) {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(format!("删除系统凭据失败：{error}")),
         },
@@ -92,37 +102,41 @@ fn ai_api_key_entry() -> Result<keyring::Entry, String> {
 }
 
 pub(crate) fn get_ai_api_key_optional() -> Result<Option<String>, String> {
-    match ai_api_key_entry()?.get_password() {
-        Ok(api_key) => Ok(Some(api_key)),
-        Err(keyring::Error::NoEntry) => Ok(None),
+    match keyring_compat::get(&ai_api_key_entry()?, AI_API_KEY_SERVICE, AI_API_KEY_ACCOUNT) {
+        Ok(value) => Ok(value),
         Err(error) => Err(format!("读取 AI API Key 失败：{error}")),
     }
 }
 
 pub(crate) fn get_private_key_passphrase(host_id: &str) -> Result<Option<String>, String> {
-    match private_key_passphrase_entry(host_id)?.get_password() {
-        Ok(passphrase) => Ok(Some(passphrase)),
-        Err(keyring::Error::NoEntry) => Ok(None),
+    match keyring_compat::get(
+        &private_key_passphrase_entry(host_id)?,
+        SSH_PRIVATE_KEY_PASSPHRASE_SERVICE,
+        host_id,
+    ) {
+        Ok(value) => Ok(value),
         Err(error) => Err(format!("读取私钥口令失败：{error}")),
     }
 }
 
 pub(crate) fn get_host_password(host_id: &str) -> Result<String, String> {
-    password_entry(host_id)?
-        .get_password()
-        .map_err(|error| match error {
-            keyring::Error::NoEntry => "未找到该主机的登录密码".to_string(),
-            _ => format!("读取登录密码失败：{error}"),
-        })
+    match keyring_compat::get(&password_entry(host_id)?, SSH_PASSWORD_SERVICE, host_id) {
+        Ok(Some(password)) => Ok(password),
+        Ok(None) | Err(keyring::Error::NoEntry) => Err("未找到该主机的登录密码".to_string()),
+        Err(error) => Err(format!("读取登录密码失败：{error}")),
+    }
 }
 
 pub(crate) fn get_proxy_password(proxy_id: &str) -> Result<String, String> {
-    proxy_password_entry(proxy_id)?
-        .get_password()
-        .map_err(|error| match error {
-            keyring::Error::NoEntry => "未找到该代理的认证密码".to_string(),
-            _ => format!("读取代理密码失败：{error}"),
-        })
+    match keyring_compat::get(
+        &proxy_password_entry(proxy_id)?,
+        PROXY_PASSWORD_SERVICE,
+        proxy_id,
+    ) {
+        Ok(Some(password)) => Ok(password),
+        Ok(None) | Err(keyring::Error::NoEntry) => Err("未找到该代理的认证密码".to_string()),
+        Err(error) => Err(format!("读取代理密码失败：{error}")),
+    }
 }
 
 fn validate_copy_ids(source_host_id: &str, target_host_id: &str) -> Result<(), String> {
@@ -137,15 +151,17 @@ fn validate_copy_ids(source_host_id: &str, target_host_id: &str) -> Result<(), S
 
 fn copy_optional_credential(
     source: keyring::Entry,
+    source_service: &str,
+    account: &str,
     target: keyring::Entry,
     credential_name: &str,
 ) -> Result<bool, String> {
-    match source.get_password() {
-        Ok(value) => target
+    match keyring_compat::get(&source, source_service, account) {
+        Ok(Some(value)) => target
             .set_password(&value)
             .map(|_| true)
             .map_err(|error| format!("复制{credential_name}失败：{error}")),
-        Err(keyring::Error::NoEntry) => Ok(false),
+        Ok(None) => Ok(false),
         Err(error) => Err(format!("读取{credential_name}失败：{error}")),
     }
 }
@@ -158,12 +174,16 @@ fn copy_host_credentials_inner(
 
     let password_copied = copy_optional_credential(
         password_entry(&source_host_id)?,
+        SSH_PASSWORD_SERVICE,
+        &source_host_id,
         password_entry(&target_host_id)?,
         "登录密码",
     )?;
     let passphrase_result = (|| {
         copy_optional_credential(
             private_key_passphrase_entry(&source_host_id)?,
+            SSH_PRIVATE_KEY_PASSPHRASE_SERVICE,
+            &source_host_id,
             private_key_passphrase_entry(&target_host_id)?,
             "私钥口令",
         )
@@ -190,15 +210,20 @@ fn credential_exists(probe: &CredentialProbe) -> Result<bool, String> {
     if probe.owner_id.trim().is_empty() {
         return Err("凭据归属标识不能为空".to_string());
     }
-    let entry = match probe.kind.as_str() {
-        "hostPassword" => password_entry(&probe.owner_id)?,
-        "privateKeyPassphrase" => private_key_passphrase_entry(&probe.owner_id)?,
-        "proxyPassword" => proxy_password_entry(&probe.owner_id)?,
+    let (service, entry) = match probe.kind.as_str() {
+        "hostPassword" => (SSH_PASSWORD_SERVICE, password_entry(&probe.owner_id)?),
+        "privateKeyPassphrase" => (
+            SSH_PRIVATE_KEY_PASSPHRASE_SERVICE,
+            private_key_passphrase_entry(&probe.owner_id)?,
+        ),
+        "proxyPassword" => (
+            PROXY_PASSWORD_SERVICE,
+            proxy_password_entry(&probe.owner_id)?,
+        ),
         _ => return Err("不支持的凭据类型".to_string()),
     };
-    match entry.get_password() {
-        Ok(_) => Ok(true),
-        Err(keyring::Error::NoEntry) => Ok(false),
+    match keyring_compat::get(&entry, service, &probe.owner_id) {
+        Ok(exists) => Ok(exists.is_some()),
         Err(error) => Err(format!("检查系统凭据失败：{error}")),
     }
 }
@@ -230,7 +255,7 @@ fn store_host_password_inner(host_id: String, password: String) -> Result<(), St
 }
 
 fn delete_host_password_inner(host_id: String) -> Result<(), String> {
-    match password_entry(&host_id)?.delete_credential() {
+    match keyring_compat::delete(&password_entry(&host_id)?, SSH_PASSWORD_SERVICE, &host_id) {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(error) => Err(format!("删除登录密码失败：{error}")),
     }
@@ -247,7 +272,11 @@ fn store_private_key_passphrase_inner(host_id: String, passphrase: String) -> Re
 }
 
 fn delete_private_key_passphrase_inner(host_id: String) -> Result<(), String> {
-    match private_key_passphrase_entry(&host_id)?.delete_credential() {
+    match keyring_compat::delete(
+        &private_key_passphrase_entry(&host_id)?,
+        SSH_PRIVATE_KEY_PASSPHRASE_SERVICE,
+        &host_id,
+    ) {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(error) => Err(format!("删除私钥口令失败：{error}")),
     }
@@ -264,7 +293,11 @@ fn store_proxy_password_inner(proxy_id: String, password: String) -> Result<(), 
 }
 
 fn delete_proxy_password_inner(proxy_id: String) -> Result<(), String> {
-    match proxy_password_entry(&proxy_id)?.delete_credential() {
+    match keyring_compat::delete(
+        &proxy_password_entry(&proxy_id)?,
+        PROXY_PASSWORD_SERVICE,
+        &proxy_id,
+    ) {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(error) => Err(format!("删除代理密码失败：{error}")),
     }
@@ -284,16 +317,15 @@ fn store_ai_api_key_inner(api_key: String) -> Result<(), String> {
 }
 
 fn delete_ai_api_key_inner() -> Result<(), String> {
-    match ai_api_key_entry()?.delete_credential() {
+    match keyring_compat::delete(&ai_api_key_entry()?, AI_API_KEY_SERVICE, AI_API_KEY_ACCOUNT) {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(error) => Err(format!("删除 AI API Key 失败：{error}")),
     }
 }
 
 fn ai_api_key_status_inner() -> Result<bool, String> {
-    match ai_api_key_entry()?.get_password() {
-        Ok(_) => Ok(true),
-        Err(keyring::Error::NoEntry) => Ok(false),
+    match keyring_compat::get(&ai_api_key_entry()?, AI_API_KEY_SERVICE, AI_API_KEY_ACCOUNT) {
+        Ok(exists) => Ok(exists.is_some()),
         Err(error) => Err(format!("检查 AI API Key 失败：{error}")),
     }
 }

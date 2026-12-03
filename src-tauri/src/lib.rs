@@ -15,6 +15,8 @@ mod dynamic_forward;
 mod external_edit;
 mod host_sync;
 mod ip_region;
+mod keyring_compat;
+mod legacy_data;
 mod local_files;
 mod local_paths;
 mod managed_keys;
@@ -32,6 +34,8 @@ mod updater;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // 必须早于 Builder：WebView 数据目录一旦被本进程打开，复制就会撞上锁文件。
+    let legacy_migration_messages = legacy_data::migrate_legacy_app_data();
     let log_target = tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
         file_name: Some("zdshell".into()),
     })
@@ -68,7 +72,10 @@ pub fn run() {
         .manage(updater::ApplicationUpdateManager::default())
         .plugin(tauri_plugin_updater::Builder::new().build());
 
-    let builder = builder.setup(|app| {
+    let builder = builder.setup(move |app| {
+        for message in &legacy_migration_messages {
+            log::info!("{message}");
+        }
         managed_keys::initialize(app.handle()).map_err(std::io::Error::other)?;
         agent::initialize(app.handle()).map_err(std::io::Error::other)?;
         diagnostics::record_startup(app.handle());

@@ -26,11 +26,12 @@ use crate::{
         delete_backup_credential, read_backup_credential, restore_backup_credential,
         sync_credential_generation,
     },
+    keyring_compat,
     managed_keys::{install_sync_key, read_sync_key},
     protocol::{CommandError, CommandResult},
 };
 
-const SERVICE: &str = "com.fineshell.app.host-sync";
+const SERVICE: &str = "com.zdshell.app.host-sync";
 const MAX_RESPONSE: usize = 8 * 1024 * 1024 + 4096;
 
 #[derive(Deserialize)]
@@ -236,11 +237,11 @@ fn entry() -> Result<keyring::Entry, String> {
 }
 
 fn load_device() -> Result<Option<Device>, String> {
-    match entry()?.get_password() {
-        Ok(value) => serde_json::from_str(&value)
+    match keyring_compat::get(&entry()?, SERVICE, "device") {
+        Ok(Some(value)) => serde_json::from_str(&value)
             .map(Some)
             .map_err(|_| "同步登录信息无效".to_string()),
-        Err(keyring::Error::NoEntry) => Ok(None),
+        Ok(None) => Ok(None),
         Err(e) => Err(format!("无法读取同步登录信息：{e}")),
     }
 }
@@ -1260,9 +1261,11 @@ pub(crate) async fn host_sync_logout() -> CommandResult<()> {
     let result = async {
         if let Some(device) = load_device()? {
             // Clear device credentials even when the service is offline.
-            entry()?
-                .delete_credential()
-                .map_err(|_| "无法清除同步登录信息")?;
+            // 旧服务名下的条目也一并清掉，否则回退读取会把已退出的登录信息带回来。
+            match keyring_compat::delete(&entry()?, SERVICE, "device") {
+                Ok(()) | Err(keyring::Error::NoEntry) => {}
+                Err(_) => return Err("无法清除同步登录信息".into()),
+            }
             let _ = request::<Value>(
                 &device.server,
                 Method::POST,
