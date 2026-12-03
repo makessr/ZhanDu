@@ -369,7 +369,7 @@ fn log_base_name(request: &TerminalLogStartRequest) -> String {
 
 fn metadata_header(request: &TerminalLogStartRequest) -> Vec<u8> {
     format!(
-        "FineShell 终端日志\n开始时间: {}\n主机: {}\n连接: {}@{}\n会话: {}\n格式: {}\n",
+        "栈渡终端日志\n开始时间: {}\n主机: {}\n连接: {}@{}\n会话: {}\n格式: {}\n",
         marker_text(&request.started_at, 64),
         marker_text(&request.host_name, 160),
         marker_text(&request.username, 80),
@@ -563,7 +563,7 @@ mod tests {
         manager.stop("terminal-log:1").unwrap();
 
         let content = fs::read_to_string(&result.path).unwrap();
-        assert!(content.contains("FineShell 终端日志"));
+        assert!(content.contains("栈渡终端日志"));
         assert!(content.contains("ready\n"));
         assert!(content.contains("连接成功"));
         assert!(!content.contains('\x1b'));

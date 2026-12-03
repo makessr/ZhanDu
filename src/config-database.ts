@@ -555,7 +555,7 @@ function normalizeConfiguration(value: unknown): FineShellConfiguration {
     typeof value.schemaVersion === "number" &&
     value.schemaVersion > CONFIGURATION_SCHEMA_VERSION
   ) {
-    throw new Error("配置由更高版本的 FineShell 创建，当前版本无法读取");
+    throw new Error("配置由更高版本的栈渡创建，当前版本无法读取");
   }
 
   const hosts = sanitizeList(value.hosts, sanitizeHost);
@@ -663,7 +663,7 @@ export function parseConfigurationExport(contents: string) {
     throw new Error("配置文件不是有效的 JSON");
   }
   if (!isRecord(value) || value.format !== "fineshell-config") {
-    throw new Error("不是 FineShell 配置文件");
+    throw new Error("不是栈渡配置文件");
   }
   if (
     typeof value.schemaVersion !== "number" ||

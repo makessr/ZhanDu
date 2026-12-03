@@ -312,7 +312,7 @@ pub(super) fn streaming_client() -> Result<Client, String> {
     Client::builder()
         .connect_timeout(Duration::from_secs(10))
         .read_timeout(AI_STREAM_IDLE_TIMEOUT)
-        .user_agent("FineShell AI Assistant")
+        .user_agent("ZhanDu AI Assistant")
         .build()
         .map_err(|error| format!("无法初始化 AI 网络客户端：{error}"))
 }
@@ -321,7 +321,7 @@ pub(super) fn client(timeout: Duration) -> Result<Client, String> {
     Client::builder()
         .connect_timeout(Duration::from_secs(10))
         .timeout(timeout)
-        .user_agent("FineShell AI Assistant")
+        .user_agent("ZhanDu AI Assistant")
         .build()
         .map_err(|error| format!("无法初始化 AI 网络客户端：{error}"))
 }

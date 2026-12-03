@@ -436,7 +436,7 @@ pub(crate) async fn cloud_backup_initialize_repository(
     let result = async {
         let client = s3_client(&storage)?;
         if read_descriptor(&client, &storage).await?.is_some() {
-            return Err("该路径已经存在 FineShell 云备份仓库".to_string());
+            return Err("该路径已经存在栈渡云备份仓库".to_string());
         }
         let repository_id = format!("repo-{}", random_id(18));
         let created_at = now_rfc3339()?;
@@ -493,7 +493,7 @@ pub(crate) async fn cloud_backup_unlock_repository(
         let client = s3_client(&storage)?;
         let descriptor = read_descriptor(&client, &storage)
             .await?
-            .ok_or_else(|| "云端路径中没有 FineShell 备份仓库".to_string())?;
+            .ok_or_else(|| "云端路径中没有栈渡备份仓库".to_string())?;
         let wrapped = descriptor
             .wrapped_master_key
             .as_ref()
@@ -548,7 +548,7 @@ pub(crate) async fn cloud_backup_list_snapshots(
         let client = s3_client(&storage)?;
         read_descriptor(&client, &storage)
             .await?
-            .ok_or_else(|| "云端路径中没有 FineShell 备份仓库".to_string())?;
+            .ok_or_else(|| "云端路径中没有栈渡备份仓库".to_string())?;
         list_snapshots_inner(&client, &storage).await
     }
     .await;
@@ -652,7 +652,7 @@ pub(crate) async fn cloud_backup_download_snapshot(
         let client = s3_client(&storage)?;
         let descriptor = read_descriptor(&client, &storage)
             .await?
-            .ok_or_else(|| "云端路径中没有 FineShell 备份仓库".to_string())?;
+            .ok_or_else(|| "云端路径中没有栈渡备份仓库".to_string())?;
         let bytes = get_object(&client, &storage, &key).await?;
         let envelope: SnapshotEnvelope =
             serde_json::from_slice(&bytes).map_err(|_| "云备份文件已损坏".to_string())?;
