@@ -102,5 +102,5 @@ docs/                 发布流程与截图
 - **界面语言**：当前只提供简体中文界面，没有 i18n 框架；英文文档仅用于代码注释与发布资产命名。
 - **macOS 公证**：macOS 包使用临时签名，尚未通过 Apple 公证；首次打开需在系统设置中手动放行。
 - **第三方客户端导入**：不解析 PuTTY、Termius 等专有配置格式；仅支持 OpenSSH 配置导入。
-- **内部标识**：应用标识自 2026-12 起为 `com.zdshell.app`（此前 `com.fineshell.app`），系统凭据服务名同步改为 `com.zdshell.app.*`；升级时由应用自动把旧数据目录复制到新目录，旧凭据在读取时按需迁移。Windows 资产前缀 `ZhanDu_`（0.10 及以前为 `FineShell_`）与部分环境变量（`FINESHELL_*`）保持现状，避免破坏自动更新链和同步服务兼容性；Rust crate 名为 `zdshell`；新代码引入对外名称时统一使用「栈渡 / ZhanDu」。
+- **内部标识**：应用标识自 2026-12 起为 `com.zdshell.app`（此前 `com.fineshell.app`），系统凭据服务名同步改为 `com.zdshell.app.*`；升级时由应用自动把旧数据目录复制到新目录，旧凭据在读取时按需迁移。Windows 资产前缀 `ZhanDu_`（0.10 及以前为 `FineShell_`）保持不变，避免破坏已发布下载与 OTA 基线；环境变量逐步迁移到 `ZDSHELL_*`，旧的 `FINESHELL_*` 继续兼容；Rust crate 名为 `zdshell`；新代码引入对外名称时统一使用「栈渡 / ZhanDu」。
 - **应用层静态加密的范围**：可选加密覆盖配置与 AI 对话历史，不覆盖终端日志、手动导出文件和 WebView localStorage；不提供密码找回、密钥轮换或解锁状态跨窗口共享。解锁后的进程内存与全盘加密仍由操作系统和用户负责。
