@@ -33,9 +33,9 @@ mod updater;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let log_target = tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
-        file_name: Some("fineshell".into()),
+        file_name: Some("zdshell".into()),
     })
-    .filter(|metadata| metadata.target().starts_with("fineshell"));
+    .filter(|metadata| metadata.target().starts_with("zdshell"));
     let log_builder = tauri_plugin_log::Builder::new()
         .clear_targets()
         .target(log_target)
@@ -45,7 +45,7 @@ pub fn run() {
     #[cfg(debug_assertions)]
     let log_builder = log_builder.target(
         tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout)
-            .filter(|metadata| metadata.target().starts_with("fineshell")),
+            .filter(|metadata| metadata.target().starts_with("zdshell")),
     );
 
     let builder = tauri::Builder::default()

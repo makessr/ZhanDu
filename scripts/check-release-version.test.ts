@@ -31,7 +31,7 @@ describe("release version validation", () => {
     expect(
       cargoPackageVersion(`
 [package]
-name = "fineshell"
+name = "zdshell"
 version = "1.2.3"
 
 [dependencies]

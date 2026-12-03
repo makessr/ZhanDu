@@ -22,22 +22,22 @@ describe("release preparation", () => {
   });
 
   test("synchronizes JSON, Cargo and lockfile versions", () => {
-    expect(updateJsonVersion('{"name":"fineshell","version":"1.2.3"}', "1.2.4")).toContain(
+    expect(updateJsonVersion('{"name":"zdshell","version":"1.2.3"}', "1.2.4")).toContain(
       '"version": "1.2.4"',
     );
     expect(
       updateCargoPackageVersion(
-        '[package]\nname = "fineshell"\nversion = "1.2.3"\n\n[dependencies]\n',
+        '[package]\nname = "zdshell"\nversion = "1.2.3"\n\n[dependencies]\n',
         "1.2.4",
       ),
     ).toContain('version = "1.2.4"');
     expect(
       updateCargoLockVersion(
-        '[[package]]\nname = "dependency"\nversion = "1.2.3"\n\n[[package]]\nname = "fineshell"\nversion = "1.2.3"\n',
+        '[[package]]\nname = "dependency"\nversion = "1.2.3"\n\n[[package]]\nname = "zdshell"\nversion = "1.2.3"\n',
         "1.2.3",
         "1.2.4",
       ),
-    ).toContain('name = "fineshell"\nversion = "1.2.4"');
+    ).toContain('name = "zdshell"\nversion = "1.2.4"');
   });
 
   test("moves Unreleased notes into the new version and resets the section", () => {

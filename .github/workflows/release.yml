@@ -260,7 +260,7 @@ jobs:
         run: |
           # Tauri removes the temporary .app after creating the DMG, while the
           # linked release executable remains available for dependency checks.
-          binary="src-tauri/target/$RUST_TARGET/release/fineshell"
+          binary="src-tauri/target/$RUST_TARGET/release/zdshell"
           if [[ ! -x "$binary" ]]; then
             echo "macOS application binary not found: $binary" >&2
             exit 1

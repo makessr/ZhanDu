@@ -60,11 +60,11 @@ export function updateCargoLockVersion(contents: string, currentVersion: string,
   const escapedCurrentVersion = currentVersion.replaceAll(".", "\\.");
   const rootPackage = packageBlocks.find(
     (match) =>
-      /^name = "fineshell"$/m.test(match[0]) &&
+      /^name = "zdshell"$/m.test(match[0]) &&
       new RegExp(`^version = "${escapedCurrentVersion}"$`, "m").test(match[0]),
   );
   if (!rootPackage) {
-    throw new Error(`Cargo.lock 缺少 fineshell ${currentVersion} 包记录`);
+    throw new Error(`Cargo.lock 缺少 zdshell ${currentVersion} 包记录`);
   }
 
   const updatedPackage = rootPackage[0].replace(/^version = "[^"]+"$/m, `version = "${version}"`);
@@ -176,7 +176,7 @@ function prepareRelease(bump: ReleaseBump) {
   writeFileSync(changelogPath, nextChangelogContents);
   writeFileSync(readmePath, nextReadmeContents);
 
-  console.log(`FineShell v${version} 发布文件已准备完成`);
+  console.log(`ZDshell v${version} 发布文件已准备完成`);
 }
 
 if (import.meta.main) {

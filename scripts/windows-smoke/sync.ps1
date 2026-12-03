@@ -64,8 +64,8 @@ try {
     Pop-Location
 }
 
-$binary = Join-Path $root 'fineshell.exe'
-Copy-Item -LiteralPath (Join-Path $target 'debug/fineshell.exe') -Destination $binary
+$binary = Join-Path $root 'zdshell.exe'
+Copy-Item -LiteralPath (Join-Path $target 'debug/zdshell.exe') -Destination $binary
 $oldProfile = $env:FINESHELL_SMOKE_PROFILE
 $oldWebView = $env:WEBVIEW2_USER_DATA_FOLDER
 $oldFlags = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
