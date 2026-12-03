@@ -283,7 +283,7 @@ describe("configuration import and export", () => {
 
   test("rejects unrelated and newer configuration documents", () => {
     expect(() => parseConfigurationExport("not-json")).toThrow("有效的 JSON");
-    expect(() => parseConfigurationExport('{"format":"other"}')).toThrow("不是 FineShell 配置文件");
+    expect(() => parseConfigurationExport('{"format":"other"}')).toThrow("不是栈渡配置文件");
     expect(() =>
       parseConfigurationExport('{"format":"fineshell-config","schemaVersion":99}'),
     ).toThrow("版本不受支持");
