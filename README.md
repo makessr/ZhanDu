@@ -315,6 +315,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml \
 
 需要真实服务器的集成测试默认标记为 `ignored`，仅在明确提供 `FINESHELL_LIVE_*` 环境变量时运行。测试可能在远端 `/tmp` 创建临时目录，结束后会自动清理。
 
+Windows 本机目前跑不了 Rust 单元测试：`cargo test --lib` 编译通过，但生成的测试二进制启动即退出（`0xc0000139 STATUS_ENTRYPOINT_NOT_FOUND`），在干净工作区复现同样结果，属于既有环境问题。Rust 测试以 CI 的 Linux 作业和 Clippy 结果为准，Windows 侧只保证 `cargo check --locked` 通过。
+
 <details>
 <summary>运行 SFTP 在线测试</summary>
 
