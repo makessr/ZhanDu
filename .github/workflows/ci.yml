@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: "26"
       - run: npm ci --prefix sync-server --ignore-scripts
-      - run: node --test sync-server/*.integration.mjs
+      - run: node --test sync-server/*.test.mjs sync-server/*.integration.mjs
 
   frontend:
     name: Frontend lint, tests and build

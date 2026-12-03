@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import nodemailer from "nodemailer";
+import { syncEnv } from "./env.mjs";
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const token = () => randomBytes(18).toString("base64url");
@@ -107,14 +108,14 @@ function verificationMail(code, purpose) {
 }
 
 export function createVerificationMailer(env, createTransport = nodemailer.createTransport) {
-  const provider = env.FINESHELL_SYNC_MAIL_PROVIDER || "resend";
-  const from = env.FINESHELL_SYNC_MAIL_FROM;
-  if (provider === "resend") return createMailSender(from, env.FINESHELL_SYNC_RESEND_API_KEY);
+  const provider = syncEnv("MAIL_PROVIDER", env) || "resend";
+  const from = syncEnv("MAIL_FROM", env);
+  if (provider === "resend") return createMailSender(from, syncEnv("RESEND_API_KEY", env));
   if (provider !== "smtp") throw new Error("Invalid mail provider");
-  const host = env.FINESHELL_SYNC_SMTP_HOST;
-  const port = Number(env.FINESHELL_SYNC_SMTP_PORT || 465);
-  const user = env.FINESHELL_SYNC_SMTP_USER;
-  const pass = env.FINESHELL_SYNC_SMTP_PASSWORD;
+  const host = syncEnv("SMTP_HOST", env);
+  const port = Number(syncEnv("SMTP_PORT", env) || 465);
+  const user = syncEnv("SMTP_USER", env);
+  const pass = syncEnv("SMTP_PASSWORD", env);
   if (!normalizedEmail(from) || !host || !user || !pass || ![465, 587].includes(port)) {
     throw new Error("Set the SMTP host, port (465 or 587), sender, username and password");
   }
@@ -136,7 +137,7 @@ export function createVerificationMailer(env, createTransport = nodemailer.creat
 }
 
 function createMailSender(from, apiKey) {
-  if (!from || !apiKey) throw new Error("Set FINESHELL_SYNC_MAIL_FROM and FINESHELL_SYNC_RESEND_API_KEY");
+  if (!from || !apiKey) throw new Error("Set ZDSHELL_SYNC_MAIL_FROM (or FINESHELL_SYNC_MAIL_FROM) and the matching RESEND_API_KEY");
   const sender = normalizedEmail(from) ? `栈渡 <${from}>` : from;
   return async (email, code, purpose) => {
     const response = await fetch("https://api.resend.com/emails", {
@@ -159,8 +160,8 @@ function createMailSender(from, apiKey) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [command, email] = process.argv.slice(2);
-  const databasePath = process.env.FINESHELL_SYNC_DATABASE;
-  if (command !== "invite" || !databasePath) throw new Error("Set FINESHELL_SYNC_DATABASE and run onboarding.mjs invite EMAIL");
+  const databasePath = syncEnv("DATABASE");
+  if (command !== "invite" || !databasePath) throw new Error("Set ZDSHELL_SYNC_DATABASE (or FINESHELL_SYNC_DATABASE) and run onboarding.mjs invite EMAIL");
   const db = new DatabaseSync(databasePath);
   try {
     db.exec("PRAGMA busy_timeout = 5000");

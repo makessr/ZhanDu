@@ -48,7 +48,9 @@ export default function HostSyncSettings() {
   const [busy, setBusy] = useState(false);
   const [register, setRegister] = useState(false);
   const [server, setServer] = useState<string>(
-    import.meta.env.VITE_FINESHELL_SYNC_URL || "https://auto.itfans.fun",
+    import.meta.env.VITE_ZDSHELL_SYNC_URL ||
+      import.meta.env.VITE_FINESHELL_SYNC_URL ||
+      "https://auto.itfans.fun",
   );
   const [email, setEmail] = useState("");
   const [deviceName, setDeviceName] = useState("");

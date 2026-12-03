@@ -89,7 +89,7 @@ jobs:
         name: Select release platforms
         if: steps.trigger.outputs.should_release == 'true'
         env:
-          RELEASE_PLATFORMS: ${{ vars.FINESHELL_RELEASE_PLATFORMS || 'all' }}
+          RELEASE_PLATFORMS: ${{ vars.ZDSHELL_RELEASE_PLATFORMS || vars.FINESHELL_RELEASE_PLATFORMS || 'all' }}
           RELEASE_MATRIX: >-
             [
               {"name":"macOS Apple Silicon","platform":"macos-latest","rustTargets":"aarch64-apple-darwin","args":"--target aarch64-apple-darwin --bundles app,dmg","appleSigningIdentity":"-"},
@@ -103,7 +103,7 @@ jobs:
           case "$RELEASE_PLATFORMS" in
             all) matrix="$(jq -c . <<< "$RELEASE_MATRIX")" ;;
             windows) matrix="$(jq -c 'map(select(.platform | startswith("windows-")))' <<< "$RELEASE_MATRIX")" ;;
-            *) echo "Invalid FINESHELL_RELEASE_PLATFORMS value" >&2; exit 1 ;;
+            *) echo "Invalid ZDSHELL_RELEASE_PLATFORMS value" >&2; exit 1 ;;
           esac
           echo "platforms=$RELEASE_PLATFORMS" >> "$GITHUB_OUTPUT"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -344,9 +344,9 @@ jobs:
           RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
         run: bun scripts/extract-release-notes.ts "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
       - name: Verify production sync service
-        if: vars.FINESHELL_SYNC_HEALTH_URL != ''
+        if: vars.ZDSHELL_SYNC_HEALTH_URL != '' || vars.FINESHELL_SYNC_HEALTH_URL != ''
         env:
-          SYNC_HEALTH_URL: ${{ vars.FINESHELL_SYNC_HEALTH_URL }}
+          SYNC_HEALTH_URL: ${{ vars.ZDSHELL_SYNC_HEALTH_URL || vars.FINESHELL_SYNC_HEALTH_URL }}
         run: |
           set -o pipefail
           curl --fail --silent --show-error --max-time 15 "$SYNC_HEALTH_URL" |

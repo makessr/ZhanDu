@@ -7,7 +7,7 @@
 - **必须使用 HTTPS**。客户端只接受 `https://` 服务地址；仅当主机为 `localhost`、`127.0.0.1` 或 `[::1]` 时才允许明文 HTTP，用于本机开发。
 - 同步服务只监听宿主机回环地址 `127.0.0.1:8787`，TLS 由同机反向代理终止。不要把 8787 直接暴露到公网。
 - 数据库目录和 `sync.env` 仅服务账户可读写（`0700` / `0600`）；数据库备份包含账号与会话数据，按敏感文件保存。
-- 公网部署建议把 `FINESHELL_SYNC_REGISTRATION` 设为 `invite` 或 `closed`，不要长期开放自助注册。
+- 公网部署建议把 `ZDSHELL_SYNC_REGISTRATION` 设为 `invite` 或 `closed`，不要长期开放自助注册。所有 `ZDSHELL_SYNC_*` 变量都兼容旧的 `FINESHELL_SYNC_*` 名称（新名称优先），已有部署可以逐项改名。
 - 认证限流保存在单个进程的内存中，重启后清零，也不能在多个实例间共享；部署细节见[客户端来源限流](#客户端来源限流)。
 
 ## 选择部署方式
@@ -94,7 +94,7 @@ location ^~ /v1/ {
 
 ### 客户端来源限流
 
-systemd 部署中，若 Nginx 通过回环连接服务，且使用上面的配置覆盖 `X-Real-IP`，可以在 `sync.env` 加上 `FINESHELL_SYNC_TRUST_LOOPBACK_PROXY=1` 并重启。仅 DNS 时，Nginx 的 `$remote_addr` 可直接用于来源限流。
+systemd 部署中，若 Nginx 通过回环连接服务，且使用上面的配置覆盖 `X-Real-IP`，可以在 `sync.env` 加上 `ZDSHELL_SYNC_TRUST_LOOPBACK_PROXY=1` 并重启。仅 DNS 时，Nginx 的 `$remote_addr` 可直接用于来源限流。
 
 开启 Cloudflare 代理后，Nginx 默认看到的是 Cloudflare 节点 IP。需要按访客 IP 限流时，先按 Cloudflare 的 Nginx 指南配置 `real_ip_header CF-Connecting-IP`，并用 `set_real_ip_from` 限定为 Cloudflare 官方地址段，验证后继续由 Nginx 将 `$remote_addr` 写入 `X-Real-IP`。Compose 使用桥接网络并发布宿主机的回环端口，容器收到的连接未必来自回环，保持 Compose 的默认设置即可。 [Cloudflare 恢复客户端 IP 指南](https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/)
 
@@ -138,7 +138,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://sync.example.com/v1/vault
 
 ### OPAQUE 登录和邮箱找回
 
-客户端和服务端都升级后，在配置文件中启用 `FINESHELL_SYNC_OPAQUE_SETUP`。OPAQUE 注册、登录和重设账号密码使用协议消息，账号密码留在客户端。旧账号继续支持明确选择的兼容登录，可在新版客户端用旧账号密码验证一次并迁移，迁移会使其他设备重新登录。
+客户端和服务端都升级后，在配置文件中启用 `ZDSHELL_SYNC_OPAQUE_SETUP`。OPAQUE 注册、登录和重设账号密码使用协议消息，账号密码留在客户端。旧账号继续支持明确选择的兼容登录，可在新版客户端用旧账号密码验证一次并迁移，迁移会使其他设备重新登录。
 
 systemd 部署可用下列命令生成一次配置。命令只把随机配置追加到已有的 root 专用文件，请在设置新的同步实例时运行。已有 OPAQUE 配置的服务器必须沿用原值。
 
@@ -147,14 +147,14 @@ sudo sh -eu -c '
   cd /opt/fineshell-sync
   config=/etc/fineshell-sync/sync.env
   test "$(stat -c %a "$config")" = 600
-  if grep -Eq "^[[:space:]]*FINESHELL_SYNC_OPAQUE_SETUP(_FILE)?=" "$config"; then
+  if grep -Eq "^[[:space:]]*(ZDSHELL|FINESHELL)_SYNC_OPAQUE_SETUP(_FILE)?=" "$config"; then
     printf "%s\n" "已有 OPAQUE 配置，请沿用原值" >&2
     exit 1
   fi
   ./node/bin/node --input-type=module -e "
     import * as opaque from \"@serenity-kit/opaque\";
     await opaque.ready;
-    process.stdout.write(\"\\nFINESHELL_SYNC_OPAQUE_SETUP=\" + opaque.server.createSetup() + \"\\n\");
+    process.stdout.write(\"\\nZDSHELL_SYNC_OPAQUE_SETUP=\" + opaque.server.createSetup() + \"\\n\");
   " >> "$config"
 '
 sudo systemctl restart zhandu
@@ -164,7 +164,7 @@ Docker Compose 部署可在权限为 `0600` 的 `.env` 中设置同一变量，�
 
 配置了 SMTP 或 Resend 后，客户端可在登录页请求一次性邮箱验证码并重设账号密码。重设会撤销旧会话，主密码和主机密文保留。已解锁设备可用系统凭据库里保存的主密钥重新登录。旧数据库备份仍可能包含迁移前的账号密码校验哈希。
 
-| `FINESHELL_SYNC_REGISTRATION` | 新账号 | 已有账号 |
+| `ZDSHELL_SYNC_REGISTRATION` | 新账号 | 已有账号 |
 | --- | --- | --- |
 | `open`（默认） | 自助注册 | 可登录、同步 |
 | `invite` | 管理员发放邀请码，用户填写邮件验证码 | 可登录、同步 |
@@ -173,20 +173,20 @@ Docker Compose 部署可在权限为 `0600` 的 `.env` 中设置同一变量，�
 改完配置后，systemd 执行 `sudo systemctl restart zhandu`，Compose 执行 `docker compose up -d` 使新的环境变量生效。自建 SMTP 465 使用隐式 TLS，587 使用强制 STARTTLS。两种方式都校验证书。邀请注册发送「栈渡邮箱验证」，找回流程发送「栈渡账号密码重设」。
 
 ```dotenv
-FINESHELL_SYNC_REGISTRATION=invite
-FINESHELL_SYNC_MAIL_PROVIDER=smtp
-FINESHELL_SYNC_MAIL_FROM=sync@example.com
-FINESHELL_SYNC_SMTP_HOST=mail.example.com
-FINESHELL_SYNC_SMTP_PORT=465
-FINESHELL_SYNC_SMTP_USER=sync@example.com
-FINESHELL_SYNC_SMTP_PASSWORD=<SMTP 密码>
+ZDSHELL_SYNC_REGISTRATION=invite
+ZDSHELL_SYNC_MAIL_PROVIDER=smtp
+ZDSHELL_SYNC_MAIL_FROM=sync@example.com
+ZDSHELL_SYNC_SMTP_HOST=mail.example.com
+ZDSHELL_SYNC_SMTP_PORT=465
+ZDSHELL_SYNC_SMTP_USER=sync@example.com
+ZDSHELL_SYNC_SMTP_PASSWORD=<SMTP 密码>
 ```
 
-用 Resend 时将 `FINESHELL_SYNC_MAIL_PROVIDER` 设为 `resend`，配置已验证的 `FINESHELL_SYNC_MAIL_FROM` 和 `FINESHELL_SYNC_RESEND_API_KEY`。待邮件配置生效后，选择与你部署方式对应的一条命令创建邀请码，私下发给对应邮箱的用户。邀请码绑定邮箱、有效期七天，注册成功后失效。邮箱验证码有效期为 15 分钟。
+用 Resend 时将 `ZDSHELL_SYNC_MAIL_PROVIDER` 设为 `resend`，配置已验证的 `ZDSHELL_SYNC_MAIL_FROM` 和 `ZDSHELL_SYNC_RESEND_API_KEY`。待邮件配置生效后，选择与你部署方式对应的一条命令创建邀请码，私下发给对应邮箱的用户。邀请码绑定邮箱、有效期七天，注册成功后失效。邮箱验证码有效期为 15 分钟。
 
 ```bash
 # systemd
-sudo env FINESHELL_SYNC_DATABASE=/var/lib/fineshell-sync/vault.sqlite \
+sudo env ZDSHELL_SYNC_DATABASE=/var/lib/fineshell-sync/vault.sqlite \
   /opt/fineshell-sync/node/bin/node /opt/fineshell-sync/onboarding.mjs invite user@example.com
 
 # Docker Compose，在 sync-server 目录运行
@@ -216,7 +216,7 @@ docker compose exec sync node onboarding.mjs invite user@example.com
 
 ```bash
 # systemd
-sudo env FINESHELL_SYNC_DATABASE=/var/lib/fineshell-sync/vault.sqlite \
+sudo env ZDSHELL_SYNC_DATABASE=/var/lib/fineshell-sync/vault.sqlite \
   /opt/fineshell-sync/node/bin/node /opt/fineshell-sync/backup-snapshot.mjs /var/backups/fineshell-sync
 
 # Docker Compose，在 sync-server 目录运行
@@ -307,14 +307,14 @@ SQL
 
 ## Windows 或本机开发
 
-在仓库根目录使用 Node.js 26 和 PowerShell 运行。桌面应用中填写 `http://127.0.0.1:8787`。发行构建可通过 `VITE_FINESHELL_SYNC_URL` 预填正式 HTTPS 地址。
+在仓库根目录使用 Node.js 26 和 PowerShell 运行。桌面应用中填写 `http://127.0.0.1:8787`。发行构建可通过 `VITE_ZDSHELL_SYNC_URL` 预填正式 HTTPS 地址。
 
 ```powershell
 npm ci --prefix sync-server --omit=dev --ignore-scripts
 $syncData = Join-Path $env:LOCALAPPDATA 'FineShellSyncDev'
 New-Item -ItemType Directory -Force -Path $syncData | Out-Null
-$env:FINESHELL_SYNC_DATABASE = Join-Path $syncData 'vault.sqlite'
-$env:FINESHELL_SYNC_PORT = '8787'
+$env:ZDSHELL_SYNC_DATABASE = Join-Path $syncData 'vault.sqlite'
+$env:ZDSHELL_SYNC_PORT = '8787'
 node sync-server/server.mjs
 ```
 
