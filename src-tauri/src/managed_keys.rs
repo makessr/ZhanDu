@@ -9,7 +9,9 @@ use std::{
 };
 
 use serde::Serialize;
-use ssh_key::{Algorithm, HashAlg, LineEnding, PrivateKey};
+use ssh_key::{
+    getrandom::SysRng, rand_core::UnwrapErr, Algorithm, HashAlg, LineEnding, PrivateKey,
+};
 use tauri::{AppHandle, Manager};
 
 use crate::protocol::{CommandError, CommandResult};
@@ -80,7 +82,7 @@ pub(crate) fn managed_ssh_key_public(reference: String) -> CommandResult<String>
 
 fn generate_key(root: &Path, key_id: &str) -> Result<GeneratedSshKey, String> {
     validate_key_id(key_id)?;
-    let private_key = PrivateKey::random(&mut rand::rngs::OsRng, Algorithm::Ed25519)
+    let private_key = PrivateKey::random(&mut UnwrapErr(SysRng), Algorithm::Ed25519)
         .map_err(|_| "无法生成 Ed25519 密钥".to_string())?;
     let public_key = encode_public_key(&private_key)?;
     let contents = private_key
