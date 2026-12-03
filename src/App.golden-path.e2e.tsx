@@ -64,6 +64,6 @@ describe("App golden path", () => {
 
     await waitFor(() => expect(invokedCommands).toContain("ssh_connect"));
     await waitFor(() => expect(screen.getAllByText("集成测试主机").length).toBeGreaterThan(0));
-    expect(screen.getByTestId("terminal-view")).toBeTruthy();
+    expect(await screen.findByTestId("terminal-view")).toBeTruthy();
   });
 });
