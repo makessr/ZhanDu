@@ -2,6 +2,10 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import { UserAttentionType } from "@tauri-apps/api/window";
 import packageMetadata from "../package.json";
 import {
+  LEGACY_APPLICATION_UPDATE_NOTICE_KEY,
+  LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY,
+} from "./legacy-compat";
+import {
   checkForApplicationUpdateOnStartup,
   createMockApplicationUpdate,
   formatUpdateBytes,
@@ -13,8 +17,8 @@ import {
 } from "./app-updater";
 
 afterEach(() => {
-  window.localStorage.removeItem("fineshell:application-update");
-  window.localStorage.removeItem("fineshell:application-update-relaunch-focus");
+  window.localStorage.removeItem(LEGACY_APPLICATION_UPDATE_NOTICE_KEY);
+  window.localStorage.removeItem(LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY);
 });
 
 describe("application updater helpers", () => {
@@ -63,7 +67,7 @@ describe("application updater helpers", () => {
 
   test("ignores update notices created for another installed version", () => {
     window.localStorage.setItem(
-      "fineshell:application-update",
+      LEGACY_APPLICATION_UPDATE_NOTICE_KEY,
       JSON.stringify({
         currentVersion: "0.0.9",
         version: "0.1.0",
@@ -71,7 +75,7 @@ describe("application updater helpers", () => {
     );
 
     expect(readApplicationUpdateNotice()).toBeNull();
-    expect(window.localStorage.getItem("fineshell:application-update")).toBeNull();
+    expect(window.localStorage.getItem(LEGACY_APPLICATION_UPDATE_NOTICE_KEY)).toBeNull();
   });
 
   test("skips the startup update request outside production Tauri", async () => {
@@ -83,7 +87,7 @@ describe("application updater helpers", () => {
 
     expect(
       JSON.parse(
-        window.localStorage.getItem("fineshell:application-update-relaunch-focus") ?? "null",
+        window.localStorage.getItem(LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY) ?? "null",
       ),
     ).toEqual({ requestedAt: 1234, targetVersion: "0.2.0" });
   });
@@ -92,7 +96,7 @@ describe("application updater helpers", () => {
     const calls: string[] = [];
     let focusChecks = 0;
     window.localStorage.setItem(
-      "fineshell:application-update-relaunch-focus",
+      LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY,
       JSON.stringify({
         requestedAt: Date.now(),
         targetVersion: packageMetadata.version,
@@ -126,12 +130,12 @@ describe("application updater helpers", () => {
     expect(focused).toBe(true);
     expect(calls).toEqual(["show", "unminimize", "setFocus", "isFocused", "setFocus", "isFocused"]);
     expect(requestUserAttention).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem("fineshell:application-update-relaunch-focus")).toBeNull();
+    expect(window.localStorage.getItem(LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY)).toBeNull();
   });
 
   test("ignores stale or mismatched relaunch focus requests", async () => {
     window.localStorage.setItem(
-      "fineshell:application-update-relaunch-focus",
+      LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY,
       JSON.stringify({ requestedAt: 1, targetVersion: "0.0.1" }),
     );
     const show = mock(async () => undefined);
@@ -146,6 +150,6 @@ describe("application updater helpers", () => {
       }),
     ).toBe(false);
     expect(show).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem("fineshell:application-update-relaunch-focus")).toBeNull();
+    expect(window.localStorage.getItem(LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY)).toBeNull();
   });
 });

@@ -221,7 +221,7 @@ fn s3_client(config: &CloudStorageConfig) -> Result<Client, String> {
         credential.secret_access_key,
         None,
         None,
-        "FineShell",
+        "zdshell",
     );
     let mut builder = aws_sdk_s3::Config::builder()
         .behavior_version_latest()
@@ -394,8 +394,8 @@ pub(crate) async fn cloud_backup_test_connection(
 ) -> crate::protocol::CommandResult<()> {
     let result = async {
         let client = s3_client(&storage)?;
-        let key = object_key(&storage, &format!(".fineshell-write-test-{}", random_id(8)));
-        put_object(&client, &storage, &key, b"FineShell".to_vec()).await?;
+        let key = object_key(&storage, &format!(".zdshell-write-test-{}", random_id(8)));
+        put_object(&client, &storage, &key, b"ZhanDu".to_vec()).await?;
         client
             .delete_object()
             .bucket(storage.bucket.trim())
@@ -845,17 +845,17 @@ mod tests {
             endpoint: "https://s3.example.com".to_string(),
             region: "us-east-1".to_string(),
             bucket: "backup".to_string(),
-            prefix: "/FineShell/device/".to_string(),
+            prefix: "/ZhanDu/device/".to_string(),
         }
     }
 
     #[test]
     fn normalizes_repository_object_prefix() {
         let storage = storage();
-        assert_eq!(prefix(&storage), "FineShell/device");
+        assert_eq!(prefix(&storage), "ZhanDu/device");
         assert_eq!(
             object_key(&storage, "repository.json"),
-            "FineShell/device/repository.json"
+            "ZhanDu/device/repository.json"
         );
     }
 
@@ -873,7 +873,7 @@ mod tests {
         invalid.endpoint = "https://s3.example.com".to_string();
         invalid.bucket = "nested/bucket".to_string();
         assert!(validate_storage(&invalid).is_err());
-        invalid.bucket = "Fineshell-backup".to_string();
+        invalid.bucket = "Zdshell-backup".to_string();
         assert_eq!(
             validate_storage(&invalid),
             Err("S3 Bucket 只能使用小写字母、数字、点和连字符".to_string())

@@ -15,7 +15,7 @@ const run = (...args) => promisify(execFile)(process.execPath, [cli, ...args]);
 const bytes = (length) => randomBytes(length).toString("base64");
 
 test("verifies a portable backup, restores into a fresh database, and resumes sync after login", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "fineshell-portable-"));
+  const dir = await mkdtemp(join(tmpdir(), "zdshell-portable-"));
   const active = join(dir, "active.sqlite");
   const file = join(dir, "encrypted");
   const key = join(dir, "key");

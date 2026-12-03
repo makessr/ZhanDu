@@ -166,7 +166,7 @@ fn serialized_values<T: SerializeValues>(values: &[T]) -> BTreeSet<String> {
 #[test]
 fn keeps_unreadable_state_and_writes_atomically() {
     let directory = std::env::temp_dir().join(format!(
-        "fineshell-agent-state-corrupt-{}-{}",
+        "zdshell-agent-state-corrupt-{}-{}",
         std::process::id(),
         super::timestamp_ms()
     ));
@@ -200,7 +200,7 @@ fn keeps_unreadable_state_and_writes_atomically() {
 #[test]
 fn concurrent_saves_leave_a_readable_state_file() {
     let directory = std::env::temp_dir().join(format!(
-        "fineshell-agent-state-concurrent-{}-{}",
+        "zdshell-agent-state-concurrent-{}-{}",
         std::process::id(),
         super::timestamp_ms()
     ));
@@ -234,7 +234,7 @@ fn concurrent_saves_leave_a_readable_state_file() {
 #[test]
 fn persists_only_redacted_snapshots_and_replays_bounded_events() {
     let directory = std::env::temp_dir().join(format!(
-        "fineshell-agent-state-{}-{}",
+        "zdshell-agent-state-{}-{}",
         std::process::id(),
         super::timestamp_ms()
     ));
@@ -671,7 +671,7 @@ fn terminal_command_observations_drive_the_trusted_lifecycle() {
 #[test]
 fn command_progress_is_live_only_and_restart_marks_it_interrupted() {
     let directory = std::env::temp_dir().join(format!(
-        "fineshell-agent-command-state-{}-{}",
+        "zdshell-agent-command-state-{}-{}",
         std::process::id(),
         super::timestamp_ms()
     ));
@@ -817,7 +817,7 @@ fn cancelled_command_accepts_only_its_late_terminal_observation() {
 #[test]
 fn cancelled_command_restores_as_interrupted_before_late_observation() {
     let directory = std::env::temp_dir().join(format!(
-        "fineshell-agent-cancelled-command-state-{}-{}",
+        "zdshell-agent-cancelled-command-state-{}-{}",
         std::process::id(),
         super::timestamp_ms()
     ));

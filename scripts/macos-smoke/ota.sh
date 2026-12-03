@@ -7,9 +7,9 @@ baseline="$3"
 target="$4"
 test "$(uname -m)" = "$arch"
 
-work="$(mktemp -d "$RUNNER_TEMP/fineshell-ota.XXXXXX")"
+work="$(mktemp -d "$RUNNER_TEMP/zdshell-ota.XXXXXX")"
 mount="$work/mount"
-app="$work/FineShell.app"
+app="$work/ZDshell.app"
 mkdir "$mount"
 hdiutil attach "$image" -mountpoint "$mount" -nobrowse -readonly
 app_pid=''
@@ -18,7 +18,12 @@ cleanup() {
     hdiutil detach "$mount" || printf '%s\n' 'Could not detach the test disk image.' >&2
 }
 trap cleanup EXIT
-ditto "$mount/FineShell.app" "$app"
+baseline_app="$mount/ZDshell.app"
+if [[ ! -d "$baseline_app" ]]; then
+    # 兼容：旧版本产物在 DMG 中仍为 FineShell.app
+    baseline_app="$mount/FineShell.app"
+fi
+ditto "$baseline_app" "$app"
 
 bundle_meta() {
     /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist"
@@ -43,7 +48,7 @@ for ((attempt=0; attempt<20; attempt++)); do
 done
 test -d "$profile"
 marker="$(uuidgen)"
-printf '%s\n' "$marker" > "$profile/fineshell-ota-test-marker"
+printf '%s\n' "$marker" > "$profile/zdshell-ota-test-marker"
 
 echo "Requesting update to $target from PID $app_pid."
 osascript scripts/macos-smoke/press-update.applescript "$app_pid"
@@ -60,5 +65,5 @@ if kill -0 "$app_pid" 2>/dev/null; then
     exit 1
 fi
 app_pid="$("$work/verify-window" "$app" "$app_pid")"
-test "$(cat "$profile/fineshell-ota-test-marker")" = "$marker"
+test "$(cat "$profile/zdshell-ota-test-marker")" = "$marker"
 printf 'Installed %s, opened a visible window, and preserved the WebKit profile marker.\n' "$target"

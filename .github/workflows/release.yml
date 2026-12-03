@@ -89,6 +89,7 @@ jobs:
         name: Select release platforms
         if: steps.trigger.outputs.should_release == 'true'
         env:
+          # 兼容：旧版本变量名回退，勿改
           RELEASE_PLATFORMS: ${{ vars.ZDSHELL_RELEASE_PLATFORMS || vars.FINESHELL_RELEASE_PLATFORMS || 'all' }}
           RELEASE_MATRIX: >-
             [
@@ -181,7 +182,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
         run: |
-          delimiter="FINESHELL_RELEASE_NOTES_${RANDOM}_${RANDOM}_${RANDOM}"
+          delimiter="ZDSHELL_RELEASE_NOTES_${RANDOM}_${RANDOM}_${RANDOM}"
           echo "body<<$delimiter" >> "$GITHUB_OUTPUT"
           bun scripts/extract-release-notes.ts "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "$delimiter" >> "$GITHUB_OUTPUT"
@@ -344,6 +345,7 @@ jobs:
           RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
         run: bun scripts/extract-release-notes.ts "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
       - name: Verify production sync service
+        # 兼容：保留旧版本变量名与服务名回退，勿改
         if: vars.ZDSHELL_SYNC_HEALTH_URL != '' || vars.FINESHELL_SYNC_HEALTH_URL != ''
         env:
           SYNC_HEALTH_URL: ${{ vars.ZDSHELL_SYNC_HEALTH_URL || vars.FINESHELL_SYNC_HEALTH_URL }}

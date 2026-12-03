@@ -75,6 +75,7 @@
         <!-- Reuse MSI's previous location when upgrading. NSIS stores an unnamed value
              that may point to a per-user folder, which is unsuitable for a machine MSI. -->
         <Property Id="INSTALLDIR">
+          <!-- 兼容：旧安装身份，勿改 -->
           <RegistrySearch Id="PrevInstallDirWithName" Root="HKCU" Key="Software\fineshell\FineShell" Name="InstallDir" Type="raw" />
         </Property>
 
@@ -111,6 +112,7 @@
                 <Component Id="ApplicationShortcutDesktop" Guid="*">
                     <Shortcut Id="ApplicationDesktopShortcut" Name="{{product_name}}" Description="启动{{product_name}}" Target="[!Path]" WorkingDirectory="INSTALLDIR" />
                     <RemoveFolder Id="DesktopFolder" On="uninstall" />
+                    <!-- 兼容：旧安装身份，勿改 -->
                     <RegistryValue Root="HKCU" Key="Software\fineshell\FineShell" Name="Desktop Shortcut" Type="integer" Value="1" KeyPath="yes" />
                 </Component>
             </Directory>
@@ -124,6 +126,7 @@
 
         <DirectoryRef Id="INSTALLDIR">
             <Component Id="RegistryEntries" Guid="*">
+                <!-- 兼容：旧安装身份，勿改 -->
                 <RegistryKey Root="HKCU" Key="Software\fineshell\FineShell">
                     <RegistryValue Name="InstallDir" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
                 </RegistryKey>
@@ -181,6 +184,7 @@
 				<RemoveFolder Id="INSTALLDIR"
 							  On="uninstall" />
 
+				<!-- 兼容：旧安装身份，勿改 -->
 				<RegistryValue Root="HKCU"
 							   Key="Software\fineshell\FineShell"
 							   Name="Uninstaller Shortcut"
@@ -201,6 +205,7 @@
                     <ShortcutProperty Key="System.AppUserModel.ID" Value="{{bundle_id}}"/>
                 </Shortcut>
                 <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/>
+                <!-- 兼容：旧安装身份，勿改 -->
                 <RegistryValue Root="HKCU" Key="Software\fineshell\FineShell" Name="Start Menu Shortcut" Type="integer" Value="1" KeyPath="yes"/>
            </Component>
         </DirectoryRef>

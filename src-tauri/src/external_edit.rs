@@ -226,7 +226,7 @@ fn read_local_text(path: &Path) -> Result<String, String> {
 }
 
 fn replace_local_text(path: &Path, content: &str) -> Result<(), String> {
-    let temporary_path = path.with_extension("fineshell-reload.tmp");
+    let temporary_path = path.with_extension("zdshell-reload.tmp");
     fs::write(&temporary_path, content)
         .map_err(|error| format!("无法更新本地编辑缓存：{error}"))?;
     set_private_permissions(&temporary_path, false)?;
@@ -594,8 +594,8 @@ mod tests {
         let directory = std::env::temp_dir().join(make_edit_id().unwrap());
         fs::create_dir_all(&directory).unwrap();
         let path = directory.join("test.txt");
-        fs::write(&path, "FineShell 外部编辑").unwrap();
-        assert_eq!(read_local_text(&path).unwrap(), "FineShell 外部编辑");
+        fs::write(&path, "栈渡 外部编辑").unwrap();
+        assert_eq!(read_local_text(&path).unwrap(), "栈渡 外部编辑");
         fs::remove_dir_all(directory).unwrap();
     }
 

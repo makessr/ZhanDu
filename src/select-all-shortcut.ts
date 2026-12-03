@@ -1,7 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { listenProtocolEvent } from "./tauri-protocol";
 
-export const SELECT_ALL_REQUEST_EVENT = "fineshell:select-all";
+export const SELECT_ALL_REQUEST_EVENT = "zdshell:select-all";
 
 export interface SelectAllRequestDetail {
   invert: boolean;

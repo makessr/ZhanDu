@@ -2,11 +2,12 @@ import { isTauri } from "@tauri-apps/api/core";
 import {
   loadConfiguration,
   updateConfiguration,
-  type FineShellConfiguration,
+  type ZhanduConfiguration,
 } from "./config-database";
 import { createDeletedHostRecord } from "./configuration-mutations";
 import { authenticateOpaque, enrollOpaque } from "./host-sync-auth";
 import { LocalDataLockedError } from "./local-encryption";
+import { LEGACY_STORAGE_PREFIX } from "./legacy-compat";
 import {
   connectionTargetKey,
   createCredentialReference,
@@ -136,7 +137,7 @@ export async function hostSyncRegistration(server: string) {
     opaquePublicKey?: string;
     passwordRecovery?: boolean;
   }>("host_sync_registration", { server });
-  const pinName = "zhandu.hostSync.opaque." + new URL(server.trim()).origin;
+  const pinName = `${LEGACY_STORAGE_PREFIX}hostSync.opaque.` + new URL(server.trim()).origin;
   const pinned = localStorage.getItem(pinName);
   if (pinned && pinned !== info.opaquePublicKey)
     throw new Error("同步服务器的认证公钥已变化或新认证不可用");
@@ -182,8 +183,8 @@ export interface HostSyncStatus {
   signInRequired?: boolean;
 }
 
-const bindingKey = "fineshell.hostSync.account";
-const statusKey = "fineshell.hostSync.status";
+const bindingKey = `${LEGACY_STORAGE_PREFIX}hostSync.account`;
+const statusKey = `${LEGACY_STORAGE_PREFIX}hostSync.status`;
 
 export function hostSyncAccount() {
   return invoke<HostSyncAccount | null>("host_sync_account");
@@ -285,7 +286,7 @@ export function requestHostSync(options: SyncOptions = {}) {
   return emitProtocolEventTo("main", "host-sync:request", options);
 }
 
-function project(config: FineShellConfiguration): HostSyncConfiguration {
+function project(config: ZhanduConfiguration): HostSyncConfiguration {
   const hostIds = new Set(config.hosts.map((host) => host.id));
   const keys = new Set(config.hosts.map((host) => host.sshKeyId));
   const proxies = new Set(config.hosts.map((host) => host.proxyId));

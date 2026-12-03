@@ -1,7 +1,7 @@
 //! 远端命令的统一 POSIX shell 包装。
 //!
 //! SSH 会话的远端登录 shell 由服务端 `$SHELL` 决定，可能是 fish、csh 等非
-//! POSIX shell。FineShell 的监控、进程、网络、归档、业务校验等采集脚本都依赖
+//! POSIX shell。栈渡的监控、进程、网络、归档、业务校验等采集脚本都依赖
 //! POSIX 语法（`NAME=value`、`$(...)`、`[ ... ]`、`&&` / `||` 等），如果直接
 //! 交给登录 shell 执行，就会在 fish 等 shell 上解析失败（例如
 //! `fish: Unsupported use of '='`，退出码 127）。

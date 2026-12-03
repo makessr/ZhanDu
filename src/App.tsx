@@ -26,13 +26,14 @@ import QuickCommandDrawer from "./components/QuickCommandDrawer";
 import SftpPanel from "./components/SftpPanel";
 import SessionTabs from "./components/SessionTabs";
 import { resolveWorkspaceConnection } from "./terminal-workspaces";
+import { LEGACY_SERVER_MONITOR_COLLAPSED_KEY } from "./legacy-compat";
 import AppWorkspaceLayout from "./components/AppWorkspaceLayout";
 import AiContextSourcesBridge from "./components/AiContextSourcesBridge";
 import ApplicationTitleBar from "./components/ApplicationTitleBar";
 import LocalDataUnlock from "./components/LocalDataUnlock";
 import { LocalDataLockedError, unlockLocalData } from "./local-encryption";
 export { default as CollapsibleSplitTrigger } from "./components/CollapsibleSplitTrigger";
-import { loadConfiguration, type FineShellConfiguration } from "./config-database";
+import { loadConfiguration, type ZhanduConfiguration } from "./config-database";
 import { DEFAULT_APP_SETTINGS, sanitizeAppSettings, type AppSettings } from "./app-settings";
 import { readAppearanceModeHint, setAppearanceMode } from "./appearance";
 import {
@@ -69,7 +70,7 @@ import {
 } from "./diagnostics";
 import {
   commandErrorMessage,
-  FineShellCommandError,
+  ZhanduCommandError,
   listenProtocolEvent,
   type AgentActionExecutionResult,
   verifyProtocolVersion,
@@ -82,7 +83,6 @@ const ServerMonitorPanel = lazy(() => import("./components/ServerMonitorPanel"))
 const loadAiAssistantPanel = () => import("./components/AiAssistantPanel");
 const AiAssistantPanel = lazy(loadAiAssistantPanel);
 const TerminalView = lazy(() => import("./components/TerminalView"));
-const SERVER_MONITOR_COLLAPSED_KEY = "fineshell:server-monitor-collapsed";
 
 function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
@@ -93,13 +93,13 @@ function App() {
   const [configurationLoadAttempt, setConfigurationLoadAttempt] = useState(0);
   const savedAppearanceRef = useRef<AppSettings["appearanceMode"]>();
   const [commandLibrary, setCommandLibrary] = useState<
-    Pick<FineShellConfiguration, "quickCommands" | "quickCommandGroups">
+    Pick<ZhanduConfiguration, "quickCommands" | "quickCommandGroups">
   >({
     quickCommands: [],
     quickCommandGroups: [],
   });
   const applyCommandLibrary = useCallback(
-    ({ quickCommands, quickCommandGroups }: FineShellConfiguration) => {
+    ({ quickCommands, quickCommandGroups }: ZhanduConfiguration) => {
       setCommandLibrary({ quickCommands, quickCommandGroups });
     },
     [],
@@ -108,7 +108,7 @@ function App() {
   const [workspaceToolTarget, setWorkspaceToolTarget] = useState<HTMLDivElement | null>(null);
   const [editingQuickCommands, setEditingQuickCommands] = useState(false);
   const [serverMonitorCollapsed, setServerMonitorCollapsed] = useState(
-    () => localStorage.getItem(SERVER_MONITOR_COLLAPSED_KEY) === "true",
+    () => localStorage.getItem(LEGACY_SERVER_MONITOR_COLLAPSED_KEY) === "true",
   );
   const [sftpCollapsed, setSftpCollapsed] = useState(false);
   const [aiSidebarWidth, setAiSidebarWidth] = useState(AI_SIDEBAR_DEFAULT_WIDTH);
@@ -303,7 +303,7 @@ function App() {
         recordDiagnostic("warn", "configuration", "应用设置读取失败", {
           error: message,
         });
-        if (error instanceof FineShellCommandError && error.operation === "protocol_version") {
+        if (error instanceof ZhanduCommandError && error.operation === "protocol_version") {
           Message.error(message);
         } else {
           Message.warning("设置读取失败，已使用默认值");
@@ -811,7 +811,7 @@ function App() {
           onToggleServerMonitor={() => {
             const collapsed = !serverMonitorCollapsed;
             setServerMonitorCollapsed(collapsed);
-            localStorage.setItem(SERVER_MONITOR_COLLAPSED_KEY, String(collapsed));
+            localStorage.setItem(LEGACY_SERVER_MONITOR_COLLAPSED_KEY, String(collapsed));
           }}
           onToggleSftp={() => setSftpCollapsed((collapsed) => !collapsed)}
           serverMonitorCollapsed={serverMonitorCollapsed || !activeSession}

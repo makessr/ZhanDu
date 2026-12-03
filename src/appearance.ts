@@ -1,12 +1,13 @@
 import type { AppearanceMode } from "./app-settings";
 import { setTheme as setNativeTheme } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
+import { LEGACY_APPEARANCE_STORAGE_KEY } from "./legacy-compat";
 
 export type ResolvedAppearance = "light" | "dark";
 
-export const APPEARANCE_STORAGE_KEY = "fineshell.appearance-mode";
+export const APPEARANCE_STORAGE_KEY = LEGACY_APPEARANCE_STORAGE_KEY;
 
-export const APPEARANCE_RESOLVED_EVENT = "fineshell:appearance-resolved";
+export const APPEARANCE_RESOLVED_EVENT = "zdshell:appearance-resolved";
 
 let currentMode: AppearanceMode = "light";
 let initialized = false;

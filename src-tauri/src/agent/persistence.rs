@@ -23,12 +23,12 @@ impl AgentTaskManager {
             Ok(bytes) => match serde_json::from_slice::<PersistedAgentRuntime>(&bytes) {
                 Ok(state) if state.version == AGENT_RUNTIME_STATE_VERSION => Some(state),
                 Ok(_) => {
-                    log::warn!(target: "fineshell::agent", "忽略不兼容的 AI 运行时状态文件");
+                    log::warn!(target: "zdshell::agent", "忽略不兼容的 AI 运行时状态文件");
                     preserve_unreadable_state(&path);
                     None
                 }
                 Err(error) => {
-                    log::warn!(target: "fineshell::agent", "忽略损坏的 AI 运行时状态文件: {error}");
+                    log::warn!(target: "zdshell::agent", "忽略损坏的 AI 运行时状态文件: {error}");
                     preserve_unreadable_state(&path);
                     None
                 }
@@ -137,7 +137,7 @@ impl AgentTaskManager {
             return;
         }
         if let Err(error) = self.persist_state() {
-            log::warn!(target: "fineshell::agent", "保存 AI 运行时状态失败: {error}");
+            log::warn!(target: "zdshell::agent", "保存 AI 运行时状态失败: {error}");
         }
     }
 
@@ -239,7 +239,7 @@ fn preserve_unreadable_state(path: &Path) {
     let mut backup = path.as_os_str().to_owned();
     backup.push(format!(".corrupt-{}", timestamp_ms()));
     if let Err(error) = fs::rename(path, PathBuf::from(&backup)) {
-        log::warn!(target: "fineshell::agent", "无法备份损坏的 AI 运行时状态文件: {error}");
+        log::warn!(target: "zdshell::agent", "无法备份损坏的 AI 运行时状态文件: {error}");
     }
 }
 

@@ -15,9 +15,9 @@ test("follows appearance by default and preserves an explicit palette", () => {
     TERMINAL_THEMES.graphiteLight,
   );
   expect(resolveTerminalTheme(defaults.terminalColorScheme, "dark")).toBe(
-    TERMINAL_THEMES.fineshellDark,
+    TERMINAL_THEMES.zhanduDark,
   );
-  for (const scheme of ["fineshellDark", "deepOcean"] as const) {
+  for (const scheme of ["zhanduDark", "deepOcean"] as const) {
     const settings = sanitizeAppSettings({ terminalColorScheme: scheme });
     expect(resolveTerminalTheme(settings.terminalColorScheme, "light")).toBe(
       TERMINAL_THEMES[scheme],

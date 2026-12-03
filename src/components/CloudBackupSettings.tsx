@@ -437,7 +437,7 @@ function CloudBackupSettings({ onConfigurationImported }: CloudBackupSettingsPro
             <span>Bucket</span>
             <Input
               onChange={(value) => updateStorage("bucket", value)}
-              placeholder="fineshell-backup"
+              placeholder="zdshell-backup"
               value={settings.storage.bucket}
             />
           </label>

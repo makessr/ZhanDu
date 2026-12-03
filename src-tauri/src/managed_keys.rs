@@ -393,7 +393,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir().join(format!(
-            "fineshell-managed-key-{name}-{}-{unique}",
+            "zdshell-managed-key-{name}-{}-{unique}",
             std::process::id()
         ))
     }

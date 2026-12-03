@@ -85,7 +85,7 @@ if (import.meta.main) {
     const releaseTag = process.argv[2] ?? "";
     const repository = process.argv[3];
     const version = validateReleaseVersion(releaseTag, readReleaseVersions(repository));
-    console.log(`FineShell ${version} 版本校验通过（${releaseTag}）`);
+    console.log(`栈渡 ${version} 版本校验通过（${releaseTag}）`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

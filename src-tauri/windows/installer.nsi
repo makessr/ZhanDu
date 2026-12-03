@@ -67,8 +67,10 @@ ${StrLoc}
 !define WEBVIEW2INSTALLERPATH "{{webview2_installer_path}}"
 !define MINIMUMWEBVIEW2VERSION "{{minimum_webview2_version}}"
 ; Preserve the registry identity so upgrading reuses the existing installation.
+; 兼容：旧安装身份，勿改
 !define INSTALLIDENTITY "FineShell"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${INSTALLIDENTITY}"
+; 兼容：旧安装身份，勿改
 !define MANUKEY "Software\fineshell"
 !define MANUPRODUCTKEY "${MANUKEY}\${INSTALLIDENTITY}"
 !define UNINSTALLERSIGNCOMMAND "{{uninstaller_sign_cmd}}"
@@ -211,6 +213,7 @@ Function PageReinstall
     ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayName"
     ReadRegStr $R1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "Publisher"
     StrCmp "$R0$R1" "${PRODUCTNAME}${MANUFACTURER}" wix_match
+    ; 兼容：旧安装身份，勿改
     StrCmp "$R0$R1" "${INSTALLIDENTITY}fineshell" 0 wix_loop
     wix_match:
     ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "UninstallString"
@@ -656,6 +659,7 @@ Section Install
   !endif
 
   ReadRegStr $OldMainBinaryName SHCTX "${UNINSTKEY}" "MainBinaryName"
+  ; 兼容：旧安装身份，勿改
   ${If} $OldMainBinaryName == "fineshell.exe"
   ${AndIf} ${FileExists} "$INSTDIR\fineshell.exe"
     !insertmacro CheckIfAppIsRunning "fineshell.exe" "${PRODUCTNAME}"
@@ -706,6 +710,7 @@ Section Install
   !endif
 
   ; Remove the known legacy binary after the replacement has been copied.
+  ; 兼容：旧安装身份，勿改
   ${If} $OldMainBinaryName == "fineshell.exe"
   ${AndIf} "${MAINBINARYNAME}.exe" != "fineshell.exe"
     Delete "$INSTDIR\fineshell.exe"

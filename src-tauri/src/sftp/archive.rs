@@ -94,7 +94,7 @@ pub(super) fn remote_archive_creation_temporary_path(target_path: &str) -> Resul
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
-    let temporary_name = format!(".fineshell-{nonce}-{file_name}");
+    let temporary_name = format!(".zdshell-{nonce}-{file_name}");
     Ok(PathBuf::from(remote_sibling_path(
         &target_path,
         &temporary_name,

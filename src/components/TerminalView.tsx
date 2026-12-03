@@ -50,7 +50,7 @@ import { loadConfiguration } from "../config-database";
 import { recordTerminalCommandHistory } from "../configuration-mutations";
 import { TerminalHistoryCompletionAddon } from "../terminal-history-completion";
 import {
-  FINESHELL_OSC_ID,
+  OSC_ID,
   buildShellIntegrationInstallCommand,
   buildShellIntegrationUninstallCommand,
   createShellIntegrationEchoFilter,
@@ -543,42 +543,39 @@ function TerminalView({
       }
       void writeClipboard(terminal.getSelection()).catch(() => undefined);
     });
-    const shellIntegrationDisposable = terminal.parser.registerOscHandler(
-      FINESHELL_OSC_ID,
-      (data) => {
-        const message = parseShellIntegrationMessage(data, shellIntegrationNonceRef.current);
-        if (!message) return false;
-        if (message.kind === "ready") {
-          settleShellIntegrationMutationRef.current("ready");
-          historyCompletionAddon.setPromptReady(true);
-          return true;
-        }
-        if (message.kind === "disabled") {
-          settleShellIntegrationMutationRef.current("disabled");
-          historyCompletionAddon.setPromptReady(false);
-          currentDirectoryRef.current = "";
-          currentDirectoryChangeRef.current(session.id, "");
-          queueMicrotask(() => startShellIntegrationMutationRef.current("install"));
-          return true;
-        }
-        if (message.kind === "cwd") {
-          currentDirectoryRef.current = message.path;
-          currentDirectoryChangeRef.current(session.id, message.path);
-          historyCompletionAddon.setHistory(terminalCommandHistoryRef.current);
-          return true;
-        }
-        if (message.kind === "unavailable") {
-          settleShellIntegrationMutationRef.current("unavailable");
-          historyCompletionAddon.setPromptReady(true);
-          currentDirectoryRef.current = "";
-          currentDirectoryChangeRef.current(session.id, "");
-          return true;
-        }
-
+    const shellIntegrationDisposable = terminal.parser.registerOscHandler(OSC_ID, (data) => {
+      const message = parseShellIntegrationMessage(data, shellIntegrationNonceRef.current);
+      if (!message) return false;
+      if (message.kind === "ready") {
+        settleShellIntegrationMutationRef.current("ready");
         historyCompletionAddon.setPromptReady(true);
         return true;
-      },
-    );
+      }
+      if (message.kind === "disabled") {
+        settleShellIntegrationMutationRef.current("disabled");
+        historyCompletionAddon.setPromptReady(false);
+        currentDirectoryRef.current = "";
+        currentDirectoryChangeRef.current(session.id, "");
+        queueMicrotask(() => startShellIntegrationMutationRef.current("install"));
+        return true;
+      }
+      if (message.kind === "cwd") {
+        currentDirectoryRef.current = message.path;
+        currentDirectoryChangeRef.current(session.id, message.path);
+        historyCompletionAddon.setHistory(terminalCommandHistoryRef.current);
+        return true;
+      }
+      if (message.kind === "unavailable") {
+        settleShellIntegrationMutationRef.current("unavailable");
+        historyCompletionAddon.setPromptReady(true);
+        currentDirectoryRef.current = "";
+        currentDirectoryChangeRef.current(session.id, "");
+        return true;
+      }
+
+      historyCompletionAddon.setPromptReady(true);
+      return true;
+    });
 
     let disposed = false;
     let unlisten: (() => void) | undefined;

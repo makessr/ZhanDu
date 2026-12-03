@@ -116,7 +116,7 @@ mod tests {
     fn rejects_empty_relative_and_missing_paths() {
         assert!(existing_local_path("").is_err());
         assert!(existing_local_path("relative/file.txt").is_err());
-        let missing = std::env::temp_dir().join("fineshell-missing-local-file-for-test");
+        let missing = std::env::temp_dir().join("zdshell-missing-local-file-for-test");
         assert_eq!(
             existing_local_path(missing.to_str().unwrap()),
             Err(LOCAL_FILE_MISSING.to_string())

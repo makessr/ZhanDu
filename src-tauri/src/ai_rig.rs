@@ -749,7 +749,7 @@ pub(crate) async fn request_turn(
         history,
     } = prepare_turn(request.messages, request.tool_rounds, &names)?;
     let rig_client = openai::CompletionsClient::builder()
-        .api_key(request.api_key.unwrap_or("fineshell-local"))
+        .api_key(request.api_key.unwrap_or("zdshell-local"))
         .base_url(request.base_url)
         .http_client(request.client.clone())
         .build()

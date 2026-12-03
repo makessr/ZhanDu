@@ -4,8 +4,9 @@
 //! 新服务名下（保留旧条目，升级后仍可回滚）。删除时两边都删，避免回退读取把已删除的
 //! 凭据重新带回来。
 
+use crate::legacy_compat::LEGACY_APP_ID;
+
 const APP_ID: &str = "com.zdshell.app";
-const LEGACY_APP_ID: &str = "com.fineshell.app";
 
 fn legacy_entry(service: &str, account: &str) -> Option<Result<keyring::Entry, keyring::Error>> {
     // 冒烟测试使用独立的服务名后缀，禁止回退到真实用户的旧凭据。

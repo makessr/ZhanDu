@@ -133,7 +133,7 @@ fn rejects_unsafe_archive_entries_and_names() {
 fn sanitizes_archive_download_temporary_directories() {
     assert_eq!(
         remote_archive_temporary_directory("transfer/../../123"),
-        "/tmp/.fineshell-archive-transfer123"
+        "/tmp/.zdshell-archive-transfer123"
     );
 }
 
@@ -201,8 +201,8 @@ fn keeps_partial_uploads_next_to_the_remote_target() {
 #[test]
 fn validates_remote_text_editor_content() {
     assert_eq!(
-        decode_remote_text("FineShell 中文\n".as_bytes().to_vec()).unwrap(),
-        "FineShell 中文\n"
+        decode_remote_text("栈渡 中文\n".as_bytes().to_vec()).unwrap(),
+        "栈渡 中文\n"
     );
     assert_eq!(
         decode_remote_text(b"text\0binary".to_vec()).unwrap_err(),
@@ -224,7 +224,7 @@ fn creates_a_hidden_remote_text_editor_temporary_path() {
     let file_name = temporary.file_name().unwrap().to_string_lossy();
 
     assert_eq!(temporary.parent(), Some(Path::new("/tmp")));
-    assert!(file_name.starts_with(".fineshell-upload-"));
+    assert!(file_name.starts_with(".zdshell-upload-"));
     assert!(file_name.contains("-edit-"));
     assert!(file_name.ends_with(".part"));
     assert!(backup.file_name().unwrap().to_string_lossy().is_ascii());
@@ -232,7 +232,7 @@ fn creates_a_hidden_remote_text_editor_temporary_path() {
         .file_name()
         .unwrap()
         .to_string_lossy()
-        .ends_with("-fineshell-edit-backup.part"));
+        .ends_with("-zdshell-edit-backup.part"));
     assert_ne!(
         backup,
         remote_text_backup_path(Path::new("/tmp/other.toml")).unwrap()
@@ -246,7 +246,7 @@ fn inspects_files_directories_and_empty_directories_for_batch_uploads() {
         .unwrap()
         .as_nanos();
     let directory = std::env::temp_dir().join(format!(
-        "fineshell-upload-inspect-{}-{unique}",
+        "zdshell-upload-inspect-{}-{unique}",
         std::process::id()
     ));
     fs::create_dir(&directory).unwrap();
@@ -281,7 +281,7 @@ fn skips_duplicate_upload_roots() {
         .unwrap()
         .as_nanos();
     let root = std::env::temp_dir().join(format!(
-        "fineshell-upload-duplicates-{}-{unique}",
+        "zdshell-upload-duplicates-{}-{unique}",
         std::process::id()
     ));
     let first = root.join("first");
@@ -310,10 +310,8 @@ fn replaces_an_existing_read_only_download_after_completion() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let directory = std::env::temp_dir().join(format!(
-        "fineshell-download-{}-{unique}",
-        std::process::id()
-    ));
+    let directory =
+        std::env::temp_dir().join(format!("zdshell-download-{}-{unique}", std::process::id()));
     fs::create_dir(&directory).unwrap();
     let target = directory.join("archive.zip");
     let temporary = directory.join(".archive.zip.transfer.part");
@@ -385,19 +383,19 @@ fn controls_and_cancels_active_transfers() {
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_* environment variables and a stored password or test private key"]
+#[ignore = "requires ZDSHELL_LIVE_* environment variables and a stored password or test private key"]
 fn completes_a_live_sftp_round_trip() -> Result<(), String> {
-    let host_id = std::env::var("FINESHELL_LIVE_HOST_ID")
-        .map_err(|_| "缺少 FINESHELL_LIVE_HOST_ID".to_string())?;
-    let address = std::env::var("FINESHELL_LIVE_ADDRESS")
-        .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?;
-    let port = std::env::var("FINESHELL_LIVE_PORT")
+    let host_id = std::env::var("ZDSHELL_LIVE_HOST_ID")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_HOST_ID".to_string())?;
+    let address = std::env::var("ZDSHELL_LIVE_ADDRESS")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?;
+    let port = std::env::var("ZDSHELL_LIVE_PORT")
         .unwrap_or_else(|_| "22".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?;
-    let username = std::env::var("FINESHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
-    let expected_fingerprint = std::env::var("FINESHELL_LIVE_FINGERPRINT").ok();
-    let private_key_path = std::env::var("FINESHELL_LIVE_PRIVATE_KEY").ok();
+        .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?;
+    let username = std::env::var("ZDSHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
+    let expected_fingerprint = std::env::var("ZDSHELL_LIVE_FINGERPRINT").ok();
+    let private_key_path = std::env::var("ZDSHELL_LIVE_PRIVATE_KEY").ok();
     let config = SshAuthConfig {
         host_id,
         address,
@@ -423,7 +421,7 @@ fn completes_a_live_sftp_round_trip() -> Result<(), String> {
         .duration_since(UNIX_EPOCH)
         .map_err(|error| error.to_string())?
         .as_millis();
-    let directory = format!("/tmp/fineshell-live-{}-{suffix}", std::process::id());
+    let directory = format!("/tmp/zdshell-live-{}-{suffix}", std::process::id());
     let source_path = format!("{directory}/source.txt");
     let copied_path = format!("{directory}/copied.txt");
     let overwritten_path = format!("{directory}/overwritten.txt");
@@ -432,8 +430,8 @@ fn completes_a_live_sftp_round_trip() -> Result<(), String> {
     let source_nested_path = format!("{source_directory}/nested.txt");
     let copied_directory = format!("{directory}/copied-dir");
     let copied_nested_path = format!("{copied_directory}/nested.txt");
-    let content = b"FineShell live SFTP test\n";
-    let edited_content = "FineShell live text editor test\n";
+    let content = b"ZhanDu live SFTP test\n";
+    let edited_content = "栈渡 live text editor test\n";
 
     sftp.mkdir(Path::new(&directory), 0o755)
         .map_err(|error| format!("创建测试目录失败：{error}"))?;

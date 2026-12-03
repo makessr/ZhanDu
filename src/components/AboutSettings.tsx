@@ -13,8 +13,8 @@ import {
 } from "@arco-design/web-react";
 import { IconDownload, IconFile, IconGithub, IconRefresh } from "@arco-design/web-react/icon";
 import {
-  FINESHELL_LICENSE_URL,
-  FINESHELL_REPOSITORY_URL,
+  APP_LICENSE_URL,
+  APP_REPOSITORY_URL,
   applicationUpdater,
   formatUpdateBytes,
   isApplicationUpdateInstalling,
@@ -288,19 +288,24 @@ function AboutSettings({
           <Typography.Text>开源许可</Typography.Text>
           <Typography.Text>Apache-2.0</Typography.Text>
         </div>
+        <div className="settings-row">
+          <Typography.Text type="secondary">
+            源自 Max0897 的 FineShell，沿用 Apache-2.0 许可证。
+          </Typography.Text>
+        </div>
       </div>
 
       <Space className="about-links" size="small">
         <Button
           icon={<IconGithub />}
-          onClick={() => void openApplicationUrl(FINESHELL_REPOSITORY_URL)}
+          onClick={() => void openApplicationUrl(APP_REPOSITORY_URL)}
           type="text"
         >
           GitHub
         </Button>
         <Button
           icon={<IconFile />}
-          onClick={() => void openApplicationUrl(FINESHELL_LICENSE_URL)}
+          onClick={() => void openApplicationUrl(APP_LICENSE_URL)}
           type="text"
         >
           开源许可

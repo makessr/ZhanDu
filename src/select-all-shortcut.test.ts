@@ -12,7 +12,7 @@ import {
 describe("select all shortcuts", () => {
   test("keeps text selection inside editable controls", () => {
     const input = document.createElement("input");
-    input.value = "FineShell";
+    input.value = "栈渡";
     document.body.appendChild(input);
 
     expect(isEditableSelectAllTarget(input)).toBe(true);
@@ -48,7 +48,7 @@ describe("select all shortcuts", () => {
 
   test("blocks document-wide select all outside editable controls", () => {
     const content = document.createElement("div");
-    content.textContent = "FineShell workspace";
+    content.textContent = "栈渡 workspace";
     document.body.appendChild(content);
 
     const range = document.createRange();

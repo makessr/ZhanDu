@@ -82,7 +82,7 @@ docs/                 发布流程与截图
 
 ## 数据存储
 
-- 配置数据库与 AI 对话历史：WebView 的 IndexedDB（位于系统应用数据目录）。默认明文；启用「本地数据加密」后，配置记录和 AI 对话以 AES-256-GCM 密文保存，密钥由解锁密码经 PBKDF2-SHA-256 派生，只保留在当前进程内存。加密状态与盐存放在独立的 `fineshell.security` 数据库。
+- 配置数据库与 AI 对话历史：WebView 的 IndexedDB（位于系统应用数据目录）。默认明文；启用「本地数据加密」后，配置记录和 AI 对话以 AES-256-GCM 密文保存，密钥由解锁密码经 PBKDF2-SHA-256 派生，只保留在当前进程内存。加密状态与盐存放在独立数据库（旧版数据库名保持 `fineshell.security`，属兼容项）。
 - 凭据：Windows Credential Manager、macOS Keychain、Linux Secret Service。
 - 终端日志：用户指定目录，主动开启时写入，不参与本地加密。
 - 同步数据：设备端加密后上传；主密钥由主密码经 Argon2id 派生。
@@ -102,5 +102,5 @@ docs/                 发布流程与截图
 - **界面语言**：当前只提供简体中文界面，没有 i18n 框架；英文文档仅用于代码注释与发布资产命名。
 - **macOS 公证**：macOS 包使用临时签名，尚未通过 Apple 公证；首次打开需在系统设置中手动放行。
 - **第三方客户端导入**：不解析 PuTTY、Termius 等专有配置格式；仅支持 OpenSSH 配置导入。
-- **内部标识**：应用标识自 2026-12 起为 `com.zdshell.app`（此前 `com.fineshell.app`），系统凭据服务名同步改为 `com.zdshell.app.*`；升级时由应用自动把旧数据目录复制到新目录，旧凭据在读取时按需迁移。Windows 资产前缀 `ZhanDu_`（0.10 及以前为 `FineShell_`）保持不变，避免破坏已发布下载与 OTA 基线；环境变量逐步迁移到 `ZDSHELL_*`，旧的 `FINESHELL_*` 继续兼容；Rust crate 名为 `zdshell`；新代码引入对外名称时统一使用「栈渡 / ZhanDu」。打包基线的 `productName` 仍是 `FineShell`（Windows 由 `tauri.windows.conf.json` 覆盖为栈渡），改动它会同时影响 macOS `.app` 名称与 Linux 包名，需要单独验证升级链，暂不随本次迁移调整。
+- **内部标识**：应用标识自 2026-12 起为 `com.zdshell.app`（此前 `com.fineshell.app`），系统凭据服务名同步改为 `com.zdshell.app.*`；升级时由应用自动把旧数据目录复制到新目录，旧凭据在读取时按需迁移。`productName` 已改为 `ZDshell`（Windows 由 `tauri.windows.conf.json` 覆盖为「栈渡」），macOS 应用包与 Linux 包名随之调整。旧应用标识、云备份与同步格式标记、IndexedDB/localStorage 键等历史值集中保留在 `src-tauri/src/legacy_compat.rs` 与 `src/legacy-compat.ts`；安装器侧的旧安装身份（`FineShell` 安装名、`Software\fineshell\FineShell` 注册表键与 MSI UpgradeCode）同样保持不变，确保覆盖升级仍能识别旧安装。Windows 资产前缀 `ZhanDu_`（0.10 及以前为 `FineShell_`）保持不变，避免破坏已发布下载与 OTA 基线；环境变量逐步迁移到 `ZDSHELL_*`，旧的 `FINESHELL_*` 继续兼容；Rust crate 名为 `zdshell`；新代码引入对外名称时统一使用「栈渡 / ZhanDu」。
 - **应用层静态加密的范围**：可选加密覆盖配置与 AI 对话历史，不覆盖终端日志、手动导出文件和 WebView localStorage；不提供密码找回、密钥轮换或解锁状态跨窗口共享。解锁后的进程内存与全盘加密仍由操作系统和用户负责。

@@ -40,6 +40,6 @@ export function finishWorkspaceStartup() {
       });
     });
 
-    window.dispatchEvent(new Event("fineshell:workspace-ready"));
+    window.dispatchEvent(new Event("zdshell:workspace-ready"));
   })());
 }

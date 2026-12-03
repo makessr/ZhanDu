@@ -20,7 +20,7 @@ def press_update(pid):
                 if node.getRole() == pyatspi.ROLE_PUSH_BUTTON and node.name.strip() == "立即更新":
                     action = node.queryAction()
                     if action.nActions and action.doAction(0):
-                        print("FineShell update button pressed.", flush=True)
+                        print("ZDshell update button pressed.", flush=True)
                         return True
                 nodes.extend(child for child in node if child is not None)
         except GLib.Error:
@@ -32,4 +32,4 @@ def press_update(pid):
 
 
 if __name__ == "__main__" and not press_update(int(sys.argv[1])):
-    sys.exit("FineShell update button was not found in the accessibility tree.")
+    sys.exit("ZDshell update button was not found in the accessibility tree.")

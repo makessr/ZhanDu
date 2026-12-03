@@ -13,7 +13,7 @@ on run arguments
                             if role of elementRef is "AXButton" then
                                 if name of elementRef is "立即更新" or description of elementRef is "立即更新" then
                                     perform action "AXPress" of elementRef
-                                    return "FineShell update button pressed."
+                                    return "ZDshell update button pressed."
                                 end if
                             end if
                         end try
@@ -23,5 +23,5 @@ on run arguments
             delay 1
         end repeat
     end tell
-    error "FineShell update button was not found."
+    error "ZDshell update button was not found."
 end run

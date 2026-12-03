@@ -1,8 +1,9 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { diagnosticInvoke as invoke } from "./diagnostics";
 import type { CredentialReferenceRecord } from "./credential-registry";
+import { LEGACY_BACKUP_PREFIX, LEGACY_STORAGE_PREFIX } from "./legacy-compat";
 
-const STORAGE_KEY = "fineshell.cloud-backup.settings";
+const STORAGE_KEY = `${LEGACY_STORAGE_PREFIX}cloud-backup.settings`;
 
 export type CloudBackupProtectionMode = "password" | "recoveryKey" | "none";
 
@@ -58,7 +59,7 @@ export const DEFAULT_CLOUD_BACKUP_SETTINGS: CloudBackupSettings = {
     endpoint: "",
     region: "us-east-1",
     bucket: "",
-    prefix: "FineShell",
+    prefix: LEGACY_BACKUP_PREFIX,
   },
   protectionMode: "password",
   includeCredentials: false,
@@ -88,7 +89,9 @@ export function sanitizeCloudBackupSettings(value: unknown): CloudBackupSettings
           : "us-east-1",
       bucket: typeof storage?.bucket === "string" ? storage.bucket.trim().slice(0, 255) : "",
       prefix:
-        typeof storage?.prefix === "string" ? storage.prefix.trim().slice(0, 512) : "FineShell",
+        typeof storage?.prefix === "string"
+          ? storage.prefix.trim().slice(0, 512)
+          : LEGACY_BACKUP_PREFIX,
     },
     protectionMode:
       protectionMode === "recoveryKey" || protectionMode === "none" ? protectionMode : "password",

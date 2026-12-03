@@ -65,7 +65,7 @@ impl UploadConnection {
         let _ = self.sftp.shutdown();
         let _ = self
             .session
-            .disconnect(None, "FineShell upload connection closed", None);
+            .disconnect(None, "ZhanDu upload connection closed", None);
     }
 }
 

@@ -16,6 +16,7 @@ mod external_edit;
 mod host_sync;
 mod ip_region;
 mod keyring_compat;
+mod legacy_compat;
 mod legacy_data;
 mod local_files;
 mod local_paths;

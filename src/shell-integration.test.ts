@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { LEGACY_OSC_NAMESPACE } from "./legacy-compat";
 import {
-  FINESHELL_OSC_ID,
   MAX_SHELL_COMMAND_RESULT_CHARS,
+  OSC_ID,
   boundedShellCommandOutput,
   buildShellIntegrationInstallCommand,
   buildShellIntegrationUninstallCommand,
@@ -12,37 +13,54 @@ import {
 
 describe("shell integration", () => {
   test("accepts only scoped OSC lifecycle messages", () => {
-    expect(parseShellIntegrationMessage("FineShell;nonce;ready;bash", "nonce")).toEqual({
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;ready;bash`, "nonce"),
+    ).toEqual({
       kind: "ready",
       shell: "bash",
     });
-    expect(parseShellIntegrationMessage("FineShell;nonce;ready;fish", "nonce")).toEqual({
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;ready;fish`, "nonce"),
+    ).toEqual({
       kind: "ready",
       shell: "fish",
     });
-    expect(parseShellIntegrationMessage("FineShell;nonce;end;17", "nonce")).toEqual({
+    expect(parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;end;17`, "nonce")).toEqual({
       kind: "end",
       exitCode: 17,
     });
     expect(
-      parseShellIntegrationMessage("FineShell;nonce;unavailable;unsupported-shell", "nonce"),
+      parseShellIntegrationMessage(
+        `${LEGACY_OSC_NAMESPACE};nonce;unavailable;unsupported-shell`,
+        "nonce",
+      ),
     ).toEqual({ kind: "unavailable", reason: "unsupported-shell" });
-    expect(parseShellIntegrationMessage("FineShell;nonce;disabled;tty", "nonce")).toEqual({
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;disabled;tty`, "nonce"),
+    ).toEqual({
       kind: "disabled",
     });
-    expect(parseShellIntegrationMessage("FineShell;nonce;cwd;/srv/apps;preview", "nonce")).toEqual({
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;cwd;/srv/apps;preview`, "nonce"),
+    ).toEqual({
       kind: "cwd",
       path: "/srv/apps;preview",
     });
-    expect(parseShellIntegrationMessage("FineShell;nonce;cwd;relative", "nonce")).toBeNull();
-    expect(parseShellIntegrationMessage("FineShell;nonce;cwd;/tmp\nunsafe", "nonce")).toBeNull();
-    expect(parseShellIntegrationMessage("FineShell;other;end;0", "nonce")).toBeNull();
-    expect(parseShellIntegrationMessage("FineShell;nonce;end;999", "nonce")).toBeNull();
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;cwd;relative`, "nonce"),
+    ).toBeNull();
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;cwd;/tmp\nunsafe`, "nonce"),
+    ).toBeNull();
+    expect(parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};other;end;0`, "nonce")).toBeNull();
+    expect(
+      parseShellIntegrationMessage(`${LEGACY_OSC_NAMESPACE};nonce;end;999`, "nonce"),
+    ).toBeNull();
   });
 
   test("builds session-only bash, zsh and fish hooks with a removable marker", () => {
     const install = buildShellIntegrationInstallCommand("safe-nonce");
-    expect(install).toContain(`]${FINESHELL_OSC_ID};FineShell;`);
+    expect(install).toContain(`]${OSC_ID};${LEGACY_OSC_NAMESPACE};`);
     expect(install).toContain("BASH_VERSION");
     expect(install).toContain("ZSH_VERSION");
     expect(install).toContain("PROMPT_COMMAND");
@@ -84,7 +102,7 @@ describe("shell integration", () => {
   test("releases the echo filter on a fish ready marker", () => {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
-    const marker = `\r\u001b[2K\u001b]${FINESHELL_OSC_ID};FineShell;fish-nonce;ready;fish\u0007`;
+    const marker = `\r\u001b[2K\u001b]${OSC_ID};${LEGACY_OSC_NAMESPACE};fish-nonce;ready;fish\u0007`;
     const filter = createShellIntegrationEchoFilter("fish-nonce", "install");
     const result = filterShellIntegrationEcho(
       filter,
@@ -97,7 +115,7 @@ describe("shell integration", () => {
   test("gates redrawn installation input until the authenticated result arrives", () => {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
-    const marker = `\r\u001b[2K\u001b]${FINESHELL_OSC_ID};FineShell;stream-nonce;ready;zsh\u0007`;
+    const marker = `\r\u001b[2K\u001b]${OSC_ID};${LEGACY_OSC_NAMESPACE};stream-nonce;ready;zsh\u0007`;
     const redrawnEcho = "ubuntu@server:~$ stty -ec\r<server:~$ stty -echo\b\b\b\b\b";
     const combined = encoder.encode(`${redrawnEcho}\r\n${marker}next prompt`);
     const splitAt = redrawnEcho.length + Math.floor(marker.length / 2);
@@ -119,7 +137,7 @@ describe("shell integration", () => {
     const result = filterShellIntegrationEcho(
       filter,
       encoder.encode(
-        `\r\u001b[2K\u001b]${FINESHELL_OSC_ID};FineShell;other-nonce;ready;bash\u0007`,
+        `\r\u001b[2K\u001b]${OSC_ID};${LEGACY_OSC_NAMESPACE};other-nonce;ready;bash\u0007`,
       ),
     );
     expect(result.data).toHaveLength(0);
@@ -129,7 +147,7 @@ describe("shell integration", () => {
   test("gates uninstallation output until its disabled marker", () => {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
-    const marker = `\r\u001b[2K\u001b]${FINESHELL_OSC_ID};FineShell;disable-nonce;disabled;tty\u0007`;
+    const marker = `\r\u001b[2K\u001b]${OSC_ID};${LEGACY_OSC_NAMESPACE};disable-nonce;disabled;tty\u0007`;
     const filter = createShellIntegrationEchoFilter("disable-nonce", "uninstall");
     const result = filterShellIntegrationEcho(
       filter,

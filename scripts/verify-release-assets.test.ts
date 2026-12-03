@@ -28,6 +28,7 @@ describe("release version parsing", () => {
 
 describe("release asset naming", () => {
   test("uses the project brand on every platform from v0.11.0", () => {
+    // 兼容：历史发布资产名，勿改
     expect(releaseAssetName("v0.10.0", "windows_x64-setup.exe")).toBe(
       "FineShell_0.10.0_windows_x64-setup.exe",
     );

@@ -42,6 +42,7 @@ library = { version = "9.9.9" }
 });
 
 describe("release update channel", () => {
+  // 兼容：旧版本发布仓库，勿改
   const endpoints = ["https://github.com/makessr/FineShell/releases/latest/download/latest.json"];
 
   test("allows the repository configured in the app", () => {

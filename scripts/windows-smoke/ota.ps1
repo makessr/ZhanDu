@@ -23,6 +23,7 @@ $uninstallRoots = @(
     'HKLM:/Software/Microsoft/Windows/CurrentVersion/Uninstall'
     'HKLM:/Software/WOW6432Node/Microsoft/Windows/CurrentVersion/Uninstall'
 )
+# 兼容：旧版本产物仍使用 fineshell.exe 与 FineShell 显示名
 $processNames = @('ZhanDu', 'fineshell')
 if ((Get-Process -Name $processNames -ErrorAction SilentlyContinue) -or
     (Get-ChildItem -Path $uninstallRoots -ErrorAction SilentlyContinue |
@@ -53,9 +54,9 @@ function Confirm-TestArchitecture {
         $reader.BaseStream.Position = 0x3c
         $reader.BaseStream.Position = $reader.ReadUInt32()
         if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne 0xaa64) {
-            throw "FineShell $(Get-TestVersion) does not have an ARM64 PE header."
+            throw "栈渡 $(Get-TestVersion) does not have an ARM64 PE header."
         }
-        Write-Host "FineShell $(Get-TestVersion): ARM64 PE header verified."
+        Write-Host "栈渡 $(Get-TestVersion): ARM64 PE header verified."
     } finally {
         $reader.Dispose()
     }
@@ -106,7 +107,7 @@ try {
     if ($setup.ExitCode -ne 0 -or (Get-TestVersion) -ne $Baseline) { throw 'The baseline installation failed.' }
     Confirm-TestArchitecture
     $app = Start-TestApp
-    Write-Host "FineShell PID: $($app.Id), runner session: $((Get-Process -Id $PID).SessionId), interactive: $([Environment]::UserInteractive)"
+    Write-Host "栈渡 PID: $($app.Id), runner session: $((Get-Process -Id $PID).SessionId), interactive: $([Environment]::UserInteractive)"
     if ($Ssh2Module) {
         & $Node (Join-Path $PSScriptRoot 'ota-credentials.mjs') $port $Baseline $Target $marker $Ssh2Module
     } else {
@@ -115,12 +116,12 @@ try {
     if ($LASTEXITCODE) {
         $app.Refresh()
         if ($app.HasExited) {
-            Write-Host ('FineShell exited with 0x{0:X8}.' -f $app.ExitCode)
+            Write-Host ('栈渡 exited with 0x{0:X8}.' -f $app.ExitCode)
         } else {
-            Write-Host 'FineShell is still running.'
+            Write-Host '栈渡 is still running.'
         }
         Get-Content -LiteralPath (Join-Path $workspace 'app-stderr.log') -Tail 30 | Write-Host
-        Write-Host "FineShell window: $($app.MainWindowHandle), isolated WebView2 profile: $(Test-Path -LiteralPath $env:WEBVIEW2_USER_DATA_FOLDER)"
+        Write-Host "栈渡 window: $($app.MainWindowHandle), isolated WebView2 profile: $(Test-Path -LiteralPath $env:WEBVIEW2_USER_DATA_FOLDER)"
         Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" |
             Select-Object ProcessId,ParentProcessId,@{Name='UsesTestProfile';Expression={$_.CommandLine.Contains($workspace)}},@{Name='HasDebugPort';Expression={$_.CommandLine.Contains("--remote-debugging-port=$port")}} |
             Format-Table | Out-Host

@@ -363,7 +363,7 @@ where
             .sftp()
             .map_err(|error| format!("无法建立归档操作通道：{error}"))?;
         let result = task(&session, &sftp, &control.cancelled);
-        let _ = session.disconnect(None, "FineShell archive operation finished", None);
+        let _ = session.disconnect(None, "ZhanDu archive operation finished", None);
         result
     })
     .await

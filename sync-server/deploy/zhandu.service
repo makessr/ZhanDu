@@ -5,10 +5,11 @@ After=network.target
 [Service]
 Type=simple
 DynamicUser=yes
+# 目录与路径沿用既有部署（/opt/fineshell-sync、/var/lib/fineshell-sync、/etc/fineshell-sync），便于原地升级。
 StateDirectory=fineshell-sync
 StateDirectoryMode=0700
-Environment=FINESHELL_SYNC_DATABASE=/var/lib/fineshell-sync/vault.sqlite
-Environment=FINESHELL_SYNC_PORT=8787
+Environment=ZDSHELL_SYNC_DATABASE=/var/lib/fineshell-sync/vault.sqlite
+Environment=ZDSHELL_SYNC_PORT=8787
 EnvironmentFile=-/etc/fineshell-sync/sync.env
 ExecStart=/opt/fineshell-sync/node/bin/node /opt/fineshell-sync/server.mjs
 Restart=on-failure

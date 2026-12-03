@@ -4,7 +4,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { homeDir } from "@tauri-apps/api/path";
 import { writeText as writeClipboardText } from "@tauri-apps/plugin-clipboard-manager";
 import {
-  FineShellCommandError,
+  ZhanduCommandError,
   commandErrorMessage,
   invokeProtocolCommand,
 } from "../../tauri-protocol";
@@ -46,7 +46,7 @@ export default function useTransferRecordActions() {
           return next;
         });
       } catch (error) {
-        if (error instanceof FineShellCommandError && error.code === "not_found") {
+        if (error instanceof ZhanduCommandError && error.code === "not_found") {
           setMissingTransferIds((current) => new Set(current).add(transfer.transferId));
           Message.warning("文件已被移动或删除");
           return;

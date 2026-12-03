@@ -634,7 +634,7 @@ pub(super) fn remote_upload_temporary_path(
         .fold(0xcbf29ce484222325_u64, |hash, byte| {
             (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3)
         });
-    let temporary_name = format!(".fineshell-upload-{name_hash:016x}-{safe_transfer_id}.part");
+    let temporary_name = format!(".zdshell-upload-{name_hash:016x}-{safe_transfer_id}.part");
     Ok(PathBuf::from(remote_sibling_path(
         &remote_path,
         &temporary_name,
@@ -760,7 +760,7 @@ pub(super) fn remote_archive_temporary_directory(transfer_id: &str) -> String {
     } else {
         &safe_transfer_id
     };
-    format!("/tmp/.fineshell-archive-{safe_transfer_id}")
+    format!("/tmp/.zdshell-archive-{safe_transfer_id}")
 }
 
 pub(super) fn replace_download_file(

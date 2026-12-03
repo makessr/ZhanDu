@@ -191,7 +191,7 @@ pub(super) fn tool_definitions(
             "type": "function",
             "function": {
                 "name": "propose_service_action",
-                "description": "Create a review-only systemd service action. Prefer this over a free-form shell command for checking, starting, stopping, or restarting one service. FineShell generates the exact command, risk classification, and post-action verification from the structured service and action values.",
+                "description": "Create a review-only systemd service action. Prefer this over a free-form shell command for checking, starting, stopping, or restarting one service. ZhanDu generates the exact command, risk classification, and post-action verification from the structured service and action values.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -207,7 +207,7 @@ pub(super) fn tool_definitions(
             "type": "function",
             "function": {
                 "name": "propose_terminal_command",
-                "description": "Create one review-only single-line shell command proposal. The tool never executes or writes to the terminal by itself; FineShell applies the active approval policy and either executes it automatically or asks the user to approve, reject, or revise it. Call once per command and preserve execution order across multiple calls.",
+                "description": "Create one review-only single-line shell command proposal. The tool never executes or writes to the terminal by itself; ZhanDu applies the active approval policy and either executes it automatically or asks the user to approve, reject, or revise it. Call once per command and preserve execution order across multiple calls.",
                 "parameters": {
                     "type": "object",
                     "properties": {

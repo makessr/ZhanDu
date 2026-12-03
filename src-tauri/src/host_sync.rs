@@ -10,6 +10,11 @@ use chacha20poly1305::{
 use reqwest::{Client, Method, StatusCode, Url};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
+
+use crate::legacy_compat::{
+    LEGACY_HOST_SYNC_CONFLICT, LEGACY_HOST_SYNC_V1, LEGACY_HOST_SYNC_V2, LEGACY_HOST_SYNC_V3,
+    LEGACY_SYNC_REGISTRATION,
+};
 use sha2::{Digest, Sha256};
 use std::sync::OnceLock;
 
@@ -326,11 +331,11 @@ fn seal(device: &Device, revision: u64, records: &Records) -> Result<Vault, Stri
     // Bind the encrypted content to this protocol and account.
     // Older clients reject unfamiliar encrypted formats instead of dropping their records.
     let format = if records.sftp_bookmarks.is_some() {
-        "fineshell-host-sync-v3"
+        LEGACY_HOST_SYNC_V3
     } else if records.command_library.is_some() {
-        "fineshell-host-sync-v2"
+        LEGACY_HOST_SYNC_V2
     } else {
-        "fineshell-host-sync-v1"
+        LEGACY_HOST_SYNC_V1
     };
     let bytes = serde_json::to_vec(&(format, &device.account_id, revision, records))
         .map_err(|_| "无法编码主机数据")?;
@@ -370,9 +375,9 @@ fn open_with_key(device: &Device, key: &[u8; 32], vault: &Vault) -> Result<(u64,
         records.command_library.is_some(),
         records.sftp_bookmarks.is_some(),
     ) {
-        ("fineshell-host-sync-v1", false, false)
-        | ("fineshell-host-sync-v2", true, false)
-        | ("fineshell-host-sync-v3", _, true) => Ok((revision, records)),
+        (LEGACY_HOST_SYNC_V1, false, false)
+        | (LEGACY_HOST_SYNC_V2, true, false)
+        | (LEGACY_HOST_SYNC_V3, _, true) => Ok((revision, records)),
         _ => Err("同步数据格式不受支持，请更新栈渡客户端".into()),
     }
 }
@@ -384,7 +389,7 @@ fn conflict_snapshot_data(
     base: &Records,
 ) -> Result<Vec<u8>, String> {
     serde_json::to_vec(&(
-        "fineshell-host-sync-conflict-v1",
+        LEGACY_HOST_SYNC_CONFLICT,
         &device.account_id,
         vault,
         local,
@@ -1100,7 +1105,7 @@ pub(crate) async fn host_sync_login(
                     .ok_or("无法创建同步账号标识")?
             } else {
                 let identity = serde_json::to_vec(&(
-                    "fineshell-sync-registration-v1",
+                    LEGACY_SYNC_REGISTRATION,
                     &server,
                     &email,
                     normalized.to_ascii_lowercase(),
@@ -1923,7 +1928,7 @@ mod tests {
             decrypt_payload(&device.key, &library_vault.nonce, &library_vault.ciphertext).unwrap();
         let (format, _, _, _): (String, String, u64, Value) =
             serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(format, "fineshell-host-sync-v2");
+        assert_eq!(format, LEGACY_HOST_SYNC_V2);
         assert!(open(&device, &library_vault).unwrap().1 == library);
         let bookmarks = Records {
             sftp_bookmarks: Some(BTreeMap::new()),
@@ -1939,7 +1944,7 @@ mod tests {
         .unwrap();
         let (format, _, _, _): (String, String, u64, Value) =
             serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(format, "fineshell-host-sync-v3");
+        assert_eq!(format, LEGACY_HOST_SYNC_V3);
         assert!(open(&device, &bookmarks_vault).unwrap().1 == bookmarks);
         device.previous_key = Some(device.key);
         device.key = random_master_key();

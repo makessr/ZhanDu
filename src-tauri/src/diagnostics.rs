@@ -263,7 +263,7 @@ impl DiagnosticLogState {
 
         let level = input.level.as_log_level();
         let entry = format_entry(&input);
-        log::log!(target: "fineshell::diagnostics", level, "{entry}");
+        log::log!(target: "zdshell::diagnostics", level, "{entry}");
         Ok(())
     }
 }

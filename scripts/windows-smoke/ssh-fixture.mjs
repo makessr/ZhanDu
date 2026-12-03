@@ -21,7 +21,7 @@ export async function startSshFixture(ssh2, directory) {
   const deviceKey = privateKey(keyPassphrase);
   const deviceKeyFile = join(directory, "fixture-private-key");
   await writeFile(deviceKeyFile, deviceKey, { mode: 0o600 });
-  const authorized = new Map([["fineshell-key", ssh2.utils.parseKey(deviceKey, keyPassphrase)]]);
+  const authorized = new Map([["zdshell-key", ssh2.utils.parseKey(deviceKey, keyPassphrase)]]);
   const fingerprint =
     "SHA256:" +
     createHash("sha256")
@@ -42,7 +42,7 @@ export async function startSshFixture(ssh2, directory) {
       const key = authorized.get(auth.username);
       if (
         auth.method === "password" &&
-        auth.username === "fineshell-password" &&
+        auth.username === "zdshell-password" &&
         auth.password === password
       ) {
         counts.password++;
@@ -60,7 +60,7 @@ export async function startSshFixture(ssh2, directory) {
         session.on("pty", (acceptPty) => acceptPty?.());
         session.on("window-change", (acceptResize) => acceptResize?.());
         session.on("env", (acceptEnv) => acceptEnv?.());
-        session.on("shell", (acceptShell) => acceptShell().write("FINESHELL_SMOKE_READY\r\n"));
+        session.on("shell", (acceptShell) => acceptShell().write("ZDSHELL_SMOKE_READY\r\n"));
         session.on("exec", (acceptExec, _reject, info) => {
           const stream = acceptExec();
           if (info.command.includes("cpu_percent=") && info.command.includes("memory_kib=")) {
@@ -82,7 +82,7 @@ export async function startSshFixture(ssh2, directory) {
             attrs: { ...attributes, mode: 0o100644 },
           });
           const entries = [
-            entry("fineshell-smoke.txt"),
+            entry("zdshell-smoke.txt"),
             ...Array.from({ length: 127 }, (_, index) => entry(`zz-${index}.txt`)),
           ];
           const handle = Buffer.from([0]);

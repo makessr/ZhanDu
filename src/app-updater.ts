@@ -8,13 +8,17 @@ import { APP_DISPLAY_NAME } from "./application-brand";
 import type { AppSettings, GithubMirrorRoute } from "./app-settings";
 import { loadConfiguration } from "./config-database";
 import { invokeProtocolCommand } from "./tauri-protocol";
+import {
+  LEGACY_APPLICATION_UPDATE_NOTICE_KEY,
+  LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY,
+} from "./legacy-compat";
 
-export const FINESHELL_REPOSITORY_URL = "https://github.com/makessr/ZhanDu";
-export const FINESHELL_LICENSE_URL = `${FINESHELL_REPOSITORY_URL}/blob/main/LICENSE`;
-const APPLICATION_UPDATE_NOTICE_KEY = "fineshell:application-update";
-const APPLICATION_UPDATE_NOTICE_EVENT = "fineshell:application-update-changed";
-const APPLICATION_UPDATE_INSTALLING_EVENT = "fineshell:application-update-installing-changed";
-const APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY = "fineshell:application-update-relaunch-focus";
+export const APP_REPOSITORY_URL = "https://github.com/makessr/ZhanDu";
+export const APP_LICENSE_URL = `${APP_REPOSITORY_URL}/blob/main/LICENSE`;
+const APPLICATION_UPDATE_NOTICE_KEY = LEGACY_APPLICATION_UPDATE_NOTICE_KEY;
+const APPLICATION_UPDATE_NOTICE_EVENT = "zdshell:application-update-changed";
+const APPLICATION_UPDATE_INSTALLING_EVENT = "zdshell:application-update-installing-changed";
+const APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY = LEGACY_APPLICATION_UPDATE_RELAUNCH_FOCUS_KEY;
 const APPLICATION_UPDATE_RELAUNCH_FOCUS_MAX_AGE_MS = 10 * 60 * 1000;
 const APPLICATION_UPDATE_FOCUS_RETRY_DELAYS_MS = [0, 120, 320] as const;
 const MOCK_UPDATE_SIZE = 6 * 1024 * 1024;

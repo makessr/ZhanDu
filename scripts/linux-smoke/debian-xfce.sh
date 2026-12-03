@@ -26,8 +26,13 @@ if [[ "${1:-}" != '--session' ]]; then
         xfce4-panel xfce4-session xfce4-settings xfdesktop4 xfwm4 \
         x11-utils xauth xdotool xvfb
     desktop-file-validate "$desktop_file"
-    if ldd /usr/bin/fineshell | grep -F 'not found'; then
-        echo 'FineShell has an unresolved shared library.' >&2
+    binary=/usr/bin/zdshell
+    if [[ ! -x "$binary" ]]; then
+        # 兼容：旧版本产物的可执行文件名仍为 fineshell
+        binary=/usr/bin/fineshell
+    fi
+    if ldd "$binary" | grep -F 'not found'; then
+        echo 'ZDshell has an unresolved shared library.' >&2
         exit 1
     fi
     dpkg-query -W "$package" xfce4-session libwebkit2gtk-4.1-0
@@ -79,9 +84,11 @@ test ! -d "$profile"
 window_pid() {
     local previous="$1" pid windows window
     for ((attempt=0; attempt<120; attempt++)); do
-        for pid in $(pgrep -u "$UID" -x fineshell || true); do
-            if [[ "$pid" != "$previous" && "/proc/$pid/exe" -ef /usr/bin/fineshell ]] &&
-               windows="$(xdotool search --onlyvisible --all --pid "$pid" --name '^(栈渡|FineShell)$')"; then
+        # 兼容：旧版本进程名、可执行文件名与窗口标题仍为 fineshell/FineShell
+        for pid in $(pgrep -u "$UID" -x 'zdshell|fineshell' || true); do
+            if [[ "$pid" != "$previous" ]] &&
+               { "/proc/$pid/exe" -ef /usr/bin/zdshell || "/proc/$pid/exe" -ef /usr/bin/fineshell; } &&
+               windows="$(xdotool search --onlyvisible --all --pid "$pid" --name '^(栈渡|ZDshell|FineShell)$')"; then
                 window="${windows%%$'\n'*}"
                 if xwininfo -id "$window" | grep -F 'Map State: IsViewable' >&2; then
                     printf '%s\n' "$pid"

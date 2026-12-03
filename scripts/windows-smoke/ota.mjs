@@ -16,7 +16,7 @@ if (
 }
 const view = await findWindow(port, "main");
 const version = await invoke(view, "plugin:app|version");
-const key = "fineshell-ota-smoke-marker";
+const key = "zdshell-ota-smoke-marker";
 
 if (phase === "update") {
   assert.equal(version, baseline);
