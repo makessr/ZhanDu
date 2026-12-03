@@ -57,7 +57,7 @@ export async function evaluate(view, fn, ...args) {
 }
 
 export function findWindow(port, label) {
-  return until("FineShell " + label + " window", async () => {
+  return until("ZDshell " + label + " window", async () => {
     const response = await fetch("http://127.0.0.1:" + port + "/json/list", {
       signal: AbortSignal.timeout(1500),
     });

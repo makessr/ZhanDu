@@ -9,7 +9,7 @@ export interface TerminalThemeDefinition {
 }
 
 export const TERMINAL_THEMES = {
-  fineshellDark: {
+  zhanduDark: {
     label: "栈渡深色",
     swatch: "#18181b",
     theme: {
@@ -241,7 +241,7 @@ export function parseGhosttyTheme(fileName: string, contents: string): StoredTer
     }
   }
   if (!Object.keys(colors).length) throw new Error("文件中没有可用的 Ghostty 十六进制颜色");
-  const fallback = TERMINAL_THEMES.fineshellDark.theme;
+  const fallback = TERMINAL_THEMES.zhanduDark.theme;
   const background = colors.background ?? fallback.background;
   const foreground = colors.foreground ?? fallback.foreground;
   return {
@@ -271,7 +271,7 @@ export function sanitizeCustomTerminalThemes(input: unknown): StoredTerminalThem
       typeof item.theme !== "object"
     )
       continue;
-    const theme = { ...TERMINAL_THEMES.fineshellDark.theme } as StoredTerminalTheme["theme"];
+    const theme = { ...TERMINAL_THEMES.zhanduDark.theme } as StoredTerminalTheme["theme"];
     for (const key of [...ANSI_COLOR_KEYS, ...Object.values(GHOSTTY_COLOR_KEYS)]) {
       const value: unknown = item.theme[key];
       if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value))
@@ -310,5 +310,5 @@ export function resolveTerminalTheme(
   } else if (scheme !== "appearance") {
     return TERMINAL_THEMES[scheme as keyof typeof TERMINAL_THEMES];
   }
-  return appearance === "dark" ? TERMINAL_THEMES.fineshellDark : TERMINAL_THEMES.graphiteLight;
+  return appearance === "dark" ? TERMINAL_THEMES.zhanduDark : TERMINAL_THEMES.graphiteLight;
 }

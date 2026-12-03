@@ -1,3 +1,5 @@
+import { LEGACY_DB_SECURITY } from "./legacy-compat";
+
 export interface EncryptedLocalRecord {
   ciphertext: string;
   format: "zhandu-local-encrypted";
@@ -5,7 +7,7 @@ export interface EncryptedLocalRecord {
   version: 1;
 }
 
-const DATABASE_NAME = "fineshell.security";
+const DATABASE_NAME = LEGACY_DB_SECURITY;
 const DATABASE_VERSION = 1;
 const METADATA_STORE = "encryption";
 const METADATA_ID = "local-data";

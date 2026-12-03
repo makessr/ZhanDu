@@ -14,7 +14,7 @@ import {
   TRASH_RETENTION_DAYS,
   updateConfiguration,
   type DeletedHostRecord,
-  type FineShellConfiguration,
+  type ZhanduConfiguration,
 } from "./config-database";
 import {
   deriveKnownHostRecords,
@@ -88,7 +88,7 @@ export function removeKnownHostFingerprints(knownHostIds: string[]) {
 
 export function importConfiguration(
   imported: Pick<
-    FineShellConfiguration,
+    ZhanduConfiguration,
     | "hosts"
     | "history"
     | "proxies"
@@ -99,7 +99,7 @@ export function importConfiguration(
     | "knownHosts"
     | "settings"
   > &
-    Partial<Pick<FineShellConfiguration, "quickCommandGroups">>,
+    Partial<Pick<ZhanduConfiguration, "quickCommandGroups">>,
 ) {
   return updateConfiguration((current) => ({
     ...current,

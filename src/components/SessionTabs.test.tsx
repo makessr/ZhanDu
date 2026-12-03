@@ -1,6 +1,10 @@
 import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { HostRecord, TerminalSession } from "../models";
+import {
+  LEGACY_TERMINAL_SPLIT_DIRECTION_KEY,
+  LEGACY_TERMINAL_WORKSPACES_KEY,
+} from "../legacy-compat";
 import SessionTabs from "./SessionTabs";
 
 const HOST: HostRecord = {
@@ -86,8 +90,8 @@ describe("SessionTabs", () => {
   });
 
   test("saves host references and reopens the named workspace with its ordered panes", async () => {
-    const workspacesKey = "fineshell.terminal.workspaces";
-    const splitKey = "fineshell.terminal.splitDirection";
+    const workspacesKey = LEGACY_TERMINAL_WORKSPACES_KEY;
+    const splitKey = LEGACY_TERMINAL_SPLIT_DIRECTION_KEY;
     const second = { ...SESSION, id: "second-session", host: { ...HOST, id: "second-host" } };
     const start = mock(async () => ["fresh-first", "fresh-second"]);
     const activate = mock(() => undefined);

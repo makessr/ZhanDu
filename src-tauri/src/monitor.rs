@@ -75,10 +75,10 @@ printf '\n'
 const NETWORK_CONNECTIONS_COMMAND: &str = r#"
 LC_ALL=C
 if ! command -v ss >/dev/null 2>&1; then
-  printf '__FINESHELL_SS_MISSING__\n'
+  printf '__ZDSHELL_SS_MISSING__\n'
   exit 127
 fi
-ss -H -tunap 2>/dev/null | awk 'BEGIN { OFS="\t" } NR <= 500 { process=""; for (i=7; i<=NF; i++) process=process (i == 7 ? "" : " ") $i; print $1, $2, $5, $6, process } END { if (NR > 500) print "__FINESHELL_TRUNCATED__" }'
+ss -H -tunap 2>/dev/null | awk 'BEGIN { OFS="\t" } NR <= 500 { process=""; for (i=7; i<=NF; i++) process=process (i == 7 ? "" : " ") $i; print $1, $2, $5, $6, process } END { if (NR > 500) print "__ZDSHELL_TRUNCATED__" }'
 "#;
 
 const COMMAND_NAMES_SCRIPT: &str = r#"
@@ -145,10 +145,10 @@ if [ -z "$ps_command" ]; then
 fi
 if [ -z "$ps_command" ]; then
   if command -v ps >/dev/null 2>&1; then
-    printf '__FINESHELL_PS_UNSUPPORTED__\n'
+    printf '__ZDSHELL_PS_UNSUPPORTED__\n'
     exit 2
   else
-    printf '__FINESHELL_PS_MISSING__\n'
+    printf '__ZDSHELL_PS_MISSING__\n'
     exit 127
   fi
 fi
@@ -163,10 +163,10 @@ if [ -z "$awk_command" ]; then
   awk_command=$(command -v awk 2>/dev/null)
 fi
 if [ -z "$awk_command" ]; then
-  printf '__FINESHELL_AWK_MISSING__\n'
+  printf '__ZDSHELL_AWK_MISSING__\n'
   exit 127
 fi
-"$ps_command" -eo pid=,ppid=,user=,stat=,pcpu=,pmem=,rss=,etimes=,comm=,args= --sort=-pcpu 2>/dev/null | "$awk_command" 'NR <= 500 { print } END { if (NR > 500) print "__FINESHELL_TRUNCATED__" }'
+"$ps_command" -eo pid=,ppid=,user=,stat=,pcpu=,pmem=,rss=,etimes=,comm=,args= --sort=-pcpu 2>/dev/null | "$awk_command" 'NR <= 500 { print } END { if (NR > 500) print "__ZDSHELL_TRUNCATED__" }'
 "#;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -474,7 +474,7 @@ pub(crate) fn parse_network_connections(output: &str) -> NetworkConnectionsResul
     let connections = output
         .lines()
         .filter_map(|line| {
-            if line == "__FINESHELL_TRUNCATED__" {
+            if line == "__ZDSHELL_TRUNCATED__" {
                 truncated = true;
                 return None;
             }
@@ -583,7 +583,7 @@ pub(crate) fn parse_process_list(output: &str) -> ServerProcessListResult {
         .lines()
         .filter_map(|line| {
             let line = line.trim();
-            if line == "__FINESHELL_TRUNCATED__" {
+            if line == "__ZDSHELL_TRUNCATED__" {
                 truncated = true;
                 return None;
             }
@@ -803,10 +803,10 @@ pub(crate) fn parse_server_snapshot_command(
 pub(crate) fn collect_ping(session: &Session, target: &str) -> Result<NetworkPingResult, String> {
     let target = validate_ping_target(target)?;
     let command = format!(
-        "LC_ALL=C\nif ! command -v ping >/dev/null 2>&1; then printf '__FINESHELL_PING_MISSING__\\n'; exit 127; fi\nping -n -c 3 -i 0.2 -W 1 {target} 2>&1"
+        "LC_ALL=C\nif ! command -v ping >/dev/null 2>&1; then printf '__ZDSHELL_PING_MISSING__\\n'; exit 127; fi\nping -n -c 3 -i 0.2 -W 1 {target} 2>&1"
     );
     let (output, exit_status) = execute_remote_command(session, &command, "Ping")?;
-    if exit_status == 127 || output.contains("__FINESHELL_PING_MISSING__") {
+    if exit_status == 127 || output.contains("__ZDSHELL_PING_MISSING__") {
         return Err("远程服务器未安装 ping 命令".to_string());
     }
     parse_ping_output(target, &output)
@@ -817,7 +817,7 @@ pub(crate) fn collect_network_connections(
 ) -> Result<NetworkConnectionsResult, String> {
     let (output, exit_status) =
         execute_remote_command(session, NETWORK_CONNECTIONS_COMMAND, "网络连接采集")?;
-    if exit_status == 127 || output.contains("__FINESHELL_SS_MISSING__") {
+    if exit_status == 127 || output.contains("__ZDSHELL_SS_MISSING__") {
         return Err("远程服务器未安装 ss 命令".to_string());
     }
     if exit_status != 0 {
@@ -832,10 +832,10 @@ pub(crate) fn collect_trace_route(
 ) -> Result<NetworkTraceResult, String> {
     let target = validate_ping_target(target)?;
     let command = format!(
-        "LC_ALL=C\nif command -v traceroute >/dev/null 2>&1; then traceroute -n -m 12 -q 1 -w 1 {target} 2>&1; elif command -v busybox >/dev/null 2>&1 && busybox traceroute --help >/dev/null 2>&1; then busybox traceroute -n -m 12 -q 1 -w 1 {target} 2>&1; elif command -v tracepath >/dev/null 2>&1; then tracepath -n -m 12 {target} 2>&1; else printf '__FINESHELL_TRACEROUTE_MISSING__\\n'; exit 127; fi"
+        "LC_ALL=C\nif command -v traceroute >/dev/null 2>&1; then traceroute -n -m 12 -q 1 -w 1 {target} 2>&1; elif command -v busybox >/dev/null 2>&1 && busybox traceroute --help >/dev/null 2>&1; then busybox traceroute -n -m 12 -q 1 -w 1 {target} 2>&1; elif command -v tracepath >/dev/null 2>&1; then tracepath -n -m 12 {target} 2>&1; else printf '__ZDSHELL_TRACEROUTE_MISSING__\\n'; exit 127; fi"
     );
     let (output, exit_status) = execute_remote_command(session, &command, "路由追踪")?;
-    if exit_status == 127 || output.contains("__FINESHELL_TRACEROUTE_MISSING__") {
+    if exit_status == 127 || output.contains("__ZDSHELL_TRACEROUTE_MISSING__") {
         return Err("远程服务器未安装 traceroute 或 tracepath 命令".to_string());
     }
     let result = parse_trace_output(target, &output);
@@ -864,7 +864,7 @@ pub(crate) fn inspect_service(
 ) -> Result<ServiceInspectionResult, String> {
     let service = validate_service_name(service)?;
     let command = format!(
-        "LC_ALL=C\nif ! command -v systemctl >/dev/null 2>&1; then printf '__FINESHELL_SYSTEMCTL_MISSING__\\n'; exit 127; fi\nsystemctl show --no-pager --property=Description,LoadState,ActiveState,SubState,UnitFileState {service} 2>&1"
+        "LC_ALL=C\nif ! command -v systemctl >/dev/null 2>&1; then printf '__ZDSHELL_SYSTEMCTL_MISSING__\\n'; exit 127; fi\nsystemctl show --no-pager --property=Description,LoadState,ActiveState,SubState,UnitFileState {service} 2>&1"
     );
     let (output, exit_status) = execute_remote_command(session, &command, "服务状态检查")?;
     parse_service_inspection(service, &output, exit_status)
@@ -875,7 +875,7 @@ fn parse_service_inspection(
     output: &str,
     exit_status: i32,
 ) -> Result<ServiceInspectionResult, String> {
-    if exit_status == 127 || output.contains("__FINESHELL_SYSTEMCTL_MISSING__") {
+    if exit_status == 127 || output.contains("__ZDSHELL_SYSTEMCTL_MISSING__") {
         return Err("远程服务器未安装 systemctl 命令".to_string());
     }
     if exit_status != 0 {
@@ -909,10 +909,10 @@ pub(crate) fn read_service_logs(
     let service = validate_service_name(service)?;
     let lines = lines.clamp(1, 200);
     let command = format!(
-        "LC_ALL=C\nif ! command -v journalctl >/dev/null 2>&1; then printf '__FINESHELL_JOURNALCTL_MISSING__\\n'; exit 127; fi\njournalctl --no-pager --output=short-iso -n {lines} -u {service} 2>&1"
+        "LC_ALL=C\nif ! command -v journalctl >/dev/null 2>&1; then printf '__ZDSHELL_JOURNALCTL_MISSING__\\n'; exit 127; fi\njournalctl --no-pager --output=short-iso -n {lines} -u {service} 2>&1"
     );
     let (output, exit_status) = execute_remote_command(session, &command, "服务日志读取")?;
-    if exit_status == 127 || output.contains("__FINESHELL_JOURNALCTL_MISSING__") {
+    if exit_status == 127 || output.contains("__ZDSHELL_JOURNALCTL_MISSING__") {
         return Err("远程服务器未安装 journalctl 命令".to_string());
     }
     if exit_status != 0 {
@@ -933,13 +933,13 @@ pub(crate) fn read_service_logs(
 
 fn process_list_error(output: &str, exit_status: i32) -> Option<String> {
     let has_marker = |marker: &str| output.lines().any(|line| line.trim() == marker);
-    if has_marker("__FINESHELL_PS_MISSING__") {
+    if has_marker("__ZDSHELL_PS_MISSING__") {
         return Some("远程服务器未安装 ps 命令".to_string());
     }
-    if has_marker("__FINESHELL_AWK_MISSING__") {
+    if has_marker("__ZDSHELL_AWK_MISSING__") {
         return Some("远程服务器未安装 awk 命令，无法解析进程数据".to_string());
     }
-    if has_marker("__FINESHELL_PS_UNSUPPORTED__") {
+    if has_marker("__ZDSHELL_PS_UNSUPPORTED__") {
         return Some("远程服务器的 ps 命令不支持进程监控所需字段".to_string());
     }
     (exit_status != 0).then(|| format!("进程采集命令异常退出：{exit_status}"))
@@ -981,7 +981,7 @@ mod tests {
 
     #[test]
     fn parses_linux_monitor_output() {
-        let output = r#"hostname=fineshell-test
+        let output = r#"hostname=zdshell-test
 operating_system=Ubuntu 24.04.2 LTS
 kernel=6.8.0-60-generic
 uptime_seconds=86461
@@ -1007,7 +1007,7 @@ network_interface=invalid,nan,100
         assert_eq!(
             parse_monitor_output(output).unwrap(),
             ServerMonitorSnapshot {
-                hostname: "fineshell-test".to_string(),
+                hostname: "zdshell-test".to_string(),
                 operating_system: "Ubuntu 24.04.2 LTS".to_string(),
                 kernel: "6.8.0-60-generic".to_string(),
                 uptime_seconds: 86_461,
@@ -1146,7 +1146,7 @@ rtt min/avg/max/mdev = 4.800/5.100/5.400/0.245 ms
             "tcp\tLISTEN\t0.0.0.0:22\t0.0.0.0:*\tusers:((\"sshd\",pid=801,fd=3))\n",
             "tcp\tESTAB\t[2001:db8::1]:22\t[2001:db8::2]:51820\tusers:((\"sshd\",pid=901,fd=4))\n",
             "udp\tUNCONN\t*:5353\t*:*\t\n",
-            "__FINESHELL_TRUNCATED__\n",
+            "__ZDSHELL_TRUNCATED__\n",
         );
 
         assert_eq!(
@@ -1255,7 +1255,7 @@ rtt min/avg/max/mdev = 4.800/5.100/5.400/0.245 ms
             "  812     1 root     Ssl  125.4 12.5 262144 86400 node node /opt/app/server.js --port 8080\n",
             "  901   812 deploy   S      0.2  1.5  32768   125 worker worker --queue critical jobs\n",
             "not a valid process line\n",
-            "__FINESHELL_TRUNCATED__\n",
+            "__ZDSHELL_TRUNCATED__\n",
         );
 
         assert_eq!(
@@ -1297,11 +1297,11 @@ rtt min/avg/max/mdev = 4.800/5.100/5.400/0.245 ms
     #[test]
     fn identifies_process_command_failures_without_treating_every_127_as_missing_ps() {
         assert_eq!(
-            process_list_error("__FINESHELL_PS_MISSING__\n", 127),
+            process_list_error("__ZDSHELL_PS_MISSING__\n", 127),
             Some("远程服务器未安装 ps 命令".to_string())
         );
         assert_eq!(
-            process_list_error("__FINESHELL_AWK_MISSING__\n", 127),
+            process_list_error("__ZDSHELL_AWK_MISSING__\n", 127),
             Some("远程服务器未安装 awk 命令，无法解析进程数据".to_string())
         );
         assert_eq!(
@@ -1310,7 +1310,7 @@ rtt min/avg/max/mdev = 4.800/5.100/5.400/0.245 ms
         );
         assert_eq!(
             process_list_error(
-                "123 1 root S 0.0 0.0 1024 1 bash bash -c printf '__FINESHELL_PS_MISSING__'\n",
+                "123 1 root S 0.0 0.0 1024 1 bash bash -c printf '__ZDSHELL_PS_MISSING__'\n",
                 0,
             ),
             None

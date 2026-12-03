@@ -7,6 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { DatabaseSync } from "node:sqlite";
 import { checkSnapshot, createSnapshot } from "./backup-snapshot.mjs";
 
+// 旧备份文件的格式魔术，已有备份依赖该字节串，保持原值。
 const magic = Buffer.from("FineShellBackup1\0");
 const headerLength = magic.length + 12;
 const tagLength = 16;
@@ -37,7 +38,7 @@ async function decrypt(encrypted, key, temporary) {
         (await input.read(header, 0, header.length, 0)).bytesRead !== header.length ||
         (await input.read(tag, 0, tag.length, size - tag.length)).bytesRead !== tag.length ||
         !header.subarray(0, magic.length).equals(magic)) {
-      throw new Error("Invalid FineShell backup format");
+      throw new Error("Invalid ZDshell backup format");
     }
     const decipher = createDecipheriv("aes-256-gcm", key, header.subarray(magic.length));
     decipher.setAAD(header);
@@ -72,7 +73,7 @@ if (!["backup", "restore", "verify"].includes(operation) || !source ||
 }
 process.umask(0o077);
 const target = verifyOnly ? undefined : resolve(paths[0]);
-const temporary = await mkdtemp(join(target ? dirname(target) : tmpdir(), ".fineshell-portable-"));
+const temporary = await mkdtemp(join(target ? dirname(target) : tmpdir(), ".zdshell-portable-"));
 try {
   const key = await readFile(paths.at(-1));
   try {

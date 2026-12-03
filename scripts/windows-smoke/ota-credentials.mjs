@@ -13,7 +13,7 @@ const [port, baseline, target, marker, ssh2Path] = process.argv.slice(2);
 const { default: ssh2 } = await import(pathToFileURL(resolve(ssh2Path)).href);
 const run = promisify(execFile);
 const otaScript = fileURLToPath(new URL("./ota.mjs", import.meta.url));
-const directory = await mkdtemp(join(tmpdir(), "fineshell-ota-credentials-"));
+const directory = await mkdtemp(join(tmpdir(), "zdshell-ota-credentials-"));
 const suffix = randomUUID();
 const passwordId = "ota-password-" + suffix;
 const keyHostId = "ota-key-host-" + suffix;
@@ -21,6 +21,7 @@ const keyId = "ota-key-" + suffix;
 
 function storedConfiguration(seed) {
   return new Promise((resolve, reject) => {
+    // 兼容：旧版本数据库名，勿改
     const request = indexedDB.open("fineshell.config");
     request.onupgradeneeded = () => request.transaction.abort();
     request.onerror = () => reject(request.error);
@@ -143,7 +144,7 @@ async function connectSavedHost(view, host, method, fixture) {
     );
     return connected && fixture.counts[method] > 0;
   });
-  console.log("Upgraded FineShell opened a terminal using saved " + method + " authentication.");
+  console.log("Upgraded ZDshell opened a terminal using saved " + method + " authentication.");
 }
 
 let fixture;
@@ -170,14 +171,14 @@ try {
       ...common,
       id: passwordId,
       name: "OTA password host",
-      username: "fineshell-password",
+      username: "zdshell-password",
       authMethod: "password",
     },
     {
       ...common,
       id: keyHostId,
       name: "OTA key host",
-      username: "fineshell-key",
+      username: "zdshell-key",
       authMethod: "privateKey",
       sshKeyId: keyId,
     },
@@ -209,7 +210,7 @@ try {
   );
   await evaluate(
     oldView,
-    (marker) => localStorage.setItem("fineshell-ota-smoke-marker", marker),
+    (marker) => localStorage.setItem("zdshell-ota-smoke-marker", marker),
     marker,
   );
   await beginSignedUpdate(oldView, { route: "direct" }, "GitHub 直连", baseline, target);

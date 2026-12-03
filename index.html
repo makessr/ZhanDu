@@ -12,6 +12,8 @@
         document.documentElement.classList.add("main-window");
       }
 
+      // 旧版应用写入的 localStorage 键保持原值：升级用户的主题偏好存在这个键下，
+      // 改名会让老用户首次启动回落到浅色。src/appearance.ts 的 LEGACY_APPEARANCE_STORAGE_KEY 与此一致。
       try {
         const savedAppearance = localStorage.getItem("fineshell.appearance-mode");
         const appearance =
@@ -64,7 +66,7 @@
           retry.addEventListener("click", () => window.location.reload());
           loader.querySelector(".startup-loader-content").append(retry);
         }, 8000);
-        window.addEventListener("fineshell:workspace-ready", finish, {
+        window.addEventListener("zdshell:workspace-ready", finish, {
           once: true,
         });
       })();

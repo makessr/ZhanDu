@@ -1,5 +1,6 @@
 import type { HostRecord, JumpHostConnection, ProxyRecord, SshKeyRecord } from "./models";
 import { resolveManagedPrivateKey } from "./host-storage";
+import { LEGACY_TERMINAL_WORKSPACES_KEY } from "./legacy-compat";
 
 export type TerminalLayout = "single" | "columns" | "rows";
 export interface TerminalWorkspace {
@@ -11,7 +12,7 @@ export interface TerminalWorkspace {
   panes: number[];
 }
 
-const workspaceKey = "fineshell.terminal.workspaces";
+const workspaceKey = LEGACY_TERMINAL_WORKSPACES_KEY;
 
 export function readTerminalWorkspaces(): TerminalWorkspace[] {
   try {

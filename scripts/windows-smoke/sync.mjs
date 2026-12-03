@@ -17,7 +17,7 @@ if (!portA || !portB || !ssh2Path || portA === portB) {
   throw new Error("Usage: node sync.mjs <device-a-port> <device-b-port> <ssh2-module-entry>");
 }
 const { default: ssh2 } = await import(pathToFileURL(resolve(ssh2Path)).href);
-const directory = await mkdtemp(join(tmpdir(), "fineshell-desktop-smoke-"));
+const directory = await mkdtemp(join(tmpdir(), "zdshell-desktop-smoke-"));
 let fixture;
 let server;
 
@@ -95,6 +95,7 @@ async function sampleDesktop(label) {
 
 function configuration(seed, includeBase = false) {
   return new Promise((resolve, reject) => {
+    // 兼容：旧版本数据库名，勿改
     const request = indexedDB.open("fineshell.config");
     request.onerror = () => reject(request.error);
     request.onupgradeneeded = () => request.transaction.abort();
@@ -102,7 +103,7 @@ function configuration(seed, includeBase = false) {
       const db = request.result;
       if (!db.objectStoreNames.contains("configuration")) {
         db.close();
-        reject(new Error("Waiting for FineShell to initialize its test configuration"));
+        reject(new Error("Waiting for ZDshell to initialize its test configuration"));
         return;
       }
       const tx = db.transaction("configuration", seed ? "readwrite" : "readonly");
@@ -245,20 +246,20 @@ try {
   const standaloneKeyId = "smoke-standalone-key";
   const standalone = await invoke(a, "managed_ssh_key_generate", { keyId: standaloneKeyId });
   assert.match(generated.publicKey, /^ssh-ed25519 /);
-  fixture.allowPublicKey("fineshell-generated", generated.publicKey);
+  fixture.allowPublicKey("zdshell-generated", generated.publicKey);
   const hosts = [
     {
       ...common,
       id: "smoke-password",
       name: "Smoke password host",
-      username: "fineshell-password",
+      username: "zdshell-password",
       authMethod: "password",
     },
     {
       ...common,
       id: "smoke-key",
       name: "Smoke key host",
-      username: "fineshell-key",
+      username: "zdshell-key",
       authMethod: "privateKey",
       sshKeyId: "smoke-key-file",
     },
@@ -266,7 +267,7 @@ try {
       ...common,
       id: "smoke-generated",
       name: "Smoke generated key host",
-      username: "fineshell-generated",
+      username: "zdshell-generated",
       authMethod: "privateKey",
       sshKeyId: generatedKeyId,
     },
@@ -412,7 +413,7 @@ try {
   const check = {
     ...common,
     hostId: generatedKeyId,
-    username: "fineshell-generated",
+    username: "zdshell-generated",
     authMethod: "privateKey",
     privateKeyPath: receivedKey.privateKeyPath,
   };
@@ -472,7 +473,7 @@ try {
             !!document.querySelector(".xterm") &&
             !!document.querySelector(".sftp-directory-preview-status") &&
             !document.querySelector(".sftp-table input[type=checkbox]") &&
-            document.body.innerText.includes("fineshell-smoke.txt")
+            document.body.innerText.includes("zdshell-smoke.txt")
           );
         },
         fixture.fingerprint,
@@ -606,7 +607,7 @@ try {
   await evaluate(setupB, () => document.querySelector(".arco-modal .arco-select-view").click());
   await click(
     setupB,
-    "Smoke generated key host（fineshell-generated@127.0.0.1）",
+    "Smoke generated key host（zdshell-generated@127.0.0.1）",
     ".arco-select-option",
   );
   await click(setupB, "已安装，验证并启用", ".arco-modal button");

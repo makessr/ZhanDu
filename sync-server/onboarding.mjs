@@ -137,7 +137,7 @@ export function createVerificationMailer(env, createTransport = nodemailer.creat
 }
 
 function createMailSender(from, apiKey) {
-  if (!from || !apiKey) throw new Error("Set ZDSHELL_SYNC_MAIL_FROM (or FINESHELL_SYNC_MAIL_FROM) and the matching RESEND_API_KEY");
+  if (!from || !apiKey) throw new Error("Set ZDSHELL_SYNC_MAIL_FROM and the matching RESEND_API_KEY");
   const sender = normalizedEmail(from) ? `栈渡 <${from}>` : from;
   return async (email, code, purpose) => {
     const response = await fetch("https://api.resend.com/emails", {
@@ -161,7 +161,7 @@ function createMailSender(from, apiKey) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [command, email] = process.argv.slice(2);
   const databasePath = syncEnv("DATABASE");
-  if (command !== "invite" || !databasePath) throw new Error("Set ZDSHELL_SYNC_DATABASE (or FINESHELL_SYNC_DATABASE) and run onboarding.mjs invite EMAIL");
+  if (command !== "invite" || !databasePath) throw new Error("Set ZDSHELL_SYNC_DATABASE and run onboarding.mjs invite EMAIL");
   const db = new DatabaseSync(databasePath);
   try {
     db.exec("PRAGMA busy_timeout = 5000");

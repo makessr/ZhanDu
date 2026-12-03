@@ -12,7 +12,7 @@ import type { AiRemoteFileContext } from "../ai-utils";
 import { diagnosticInvoke } from "../diagnostics";
 import {
   commandErrorMessage,
-  FineShellCommandError,
+  ZhanduCommandError,
   listenProtocolEvent,
   type AgentApprovalMode,
   type AgentTask,
@@ -578,7 +578,7 @@ export function useAiRequestOrchestrator({
       } catch (error) {
         const cancelled =
           cancelledRequestsRef.current.has(requestId) ||
-          (error instanceof FineShellCommandError && error.code === "cancelled");
+          (error instanceof ZhanduCommandError && error.code === "cancelled");
         const failedConversation = updateMessages(targetHostId, targetConversationId, (current) =>
           current.map((message) =>
             message.id === assistantMessage.id

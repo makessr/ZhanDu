@@ -20,10 +20,11 @@ import {
   writeTerminalWorkspaces,
   type TerminalWorkspace,
 } from "../terminal-workspaces";
+import { LEGACY_TERMINAL_SPLIT_DIRECTION_KEY } from "../legacy-compat";
 
 const HOME_TAB_ID = "home";
 type SplitDirection = "columns" | "rows";
-const splitPreferenceKey = "fineshell.terminal.splitDirection";
+const splitPreferenceKey = LEGACY_TERMINAL_SPLIT_DIRECTION_KEY;
 
 interface SessionTabsProps {
   activeSessionId: string | null;

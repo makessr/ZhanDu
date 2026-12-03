@@ -72,7 +72,7 @@ pub(super) fn remote_text_temporary_path(remote_path: &Path) -> Result<PathBuf, 
 }
 
 pub(super) fn remote_text_backup_path(remote_path: &Path) -> Result<PathBuf, String> {
-    remote_upload_temporary_path(&remote_path_text(remote_path), "fineshell-edit-backup")
+    remote_upload_temporary_path(&remote_path_text(remote_path), "zdshell-edit-backup")
 }
 
 pub(super) fn replace_remote_text_file(

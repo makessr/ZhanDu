@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 const NEW_ID: &str = "com.zdshell.app";
-const OLD_ID: &str = "com.fineshell.app";
+const OLD_ID: &str = crate::legacy_compat::LEGACY_APP_ID;
 
 /// 迁移旧目录，返回需要记录到日志的提示信息（失败不阻断启动）。
 pub(crate) fn migrate_legacy_app_data() -> Vec<String> {

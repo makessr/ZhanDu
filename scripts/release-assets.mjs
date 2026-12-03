@@ -37,6 +37,7 @@ export function releaseVersion(tag) {
 export function releaseAssetName(tag, suffix) {
   const version = releaseVersion(tag);
   const [major, minor] = version.split(".").map(Number);
+  // 兼容：v0.11.0 之前的历史发布资产前缀，勿改
   const prefix = major > 0 || minor >= 11 ? "ZhanDu" : "FineShell";
   return `${prefix}_${version}_${suffix}`;
 }

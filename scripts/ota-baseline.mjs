@@ -25,6 +25,7 @@ export function assertTargetNewer(baseline, target) {
 
 export function baselineAssetNames(platform, baseline) {
   assert.ok(Object.hasOwn(OTA_PLATFORMS, platform), `Unknown OTA platform: ${platform}`);
+  // 兼容：历史发布资产前缀，勿改
   return ["FineShell", "ZhanDu"].map((prefix) =>
     [prefix, baseline, OTA_PLATFORMS[platform]].join("_"),
   );

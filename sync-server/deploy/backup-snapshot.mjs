@@ -40,13 +40,13 @@ async function main() {
   const [destination] = process.argv.slice(2);
   const database = syncEnv("DATABASE");
   if (!database || !destination) {
-    throw new Error("Set ZDSHELL_SYNC_DATABASE (or FINESHELL_SYNC_DATABASE) and pass a destination directory");
+    throw new Error("Set ZDSHELL_SYNC_DATABASE and pass a destination directory");
   }
 
   process.umask(0o077);
   const directory = resolve(destination);
   await mkdir(directory, { recursive: true, mode: 0o700 });
-  const temporary = await mkdtemp(join(directory, ".fineshell-backup-"));
+  const temporary = await mkdtemp(join(directory, ".zdshell-backup-"));
   const snapshot = join(temporary, "vault.sqlite");
   try {
     await createSnapshot(database, snapshot);

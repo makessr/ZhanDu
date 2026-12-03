@@ -10,7 +10,7 @@ describe("cloud backup settings", () => {
           endpoint: " https://s3.example.com ",
           region: " eu-west-1 ",
           bucket: " backup ",
-          prefix: " FineShell/device ",
+          prefix: " ZDshell/device ",
           // Legacy settings are discarded after sanitization.
           forcePathStyle: true,
         },
@@ -24,7 +24,7 @@ describe("cloud backup settings", () => {
         endpoint: "https://s3.example.com",
         region: "eu-west-1",
         bucket: "backup",
-        prefix: "FineShell/device",
+        prefix: "ZDshell/device",
       },
       protectionMode: "recoveryKey",
       includeCredentials: true,

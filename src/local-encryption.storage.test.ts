@@ -15,6 +15,7 @@ import {
   localDataProtectionStatus,
   retryLocalDataEncryption,
 } from "./local-data-protection";
+import { LEGACY_DB_AI, LEGACY_DB_CONFIG } from "./legacy-compat";
 
 const PASSPHRASE = "correct horse battery";
 const SECRET_GROUP = "秘密分组";
@@ -73,14 +74,14 @@ test("encrypts configuration and AI history, requires unlock, and restores plain
   await enableLocalDataProtection(PASSPHRASE);
   expect(await localDataProtectionStatus()).toEqual({ enabled: true, unlocked: true });
 
-  const configRecords = await readStore("fineshell.config", "configuration");
+  const configRecords = await readStore(LEGACY_DB_CONFIG, "configuration");
   expect(configRecords).toHaveLength(1);
   const encryptedConfig = JSON.stringify(configRecords[0]);
   expect(configRecords[0]).toMatchObject({ format: "zhandu-local-encrypted", version: 1 });
   expect(encryptedConfig).not.toContain(SECRET_GROUP);
   expect(encryptedConfig).not.toContain("quickCommandGroups");
 
-  const aiRecords = await readStore("fineshell.ai", "conversations");
+  const aiRecords = await readStore(LEGACY_DB_AI, "conversations");
   expect(aiRecords).toHaveLength(1);
   const encryptedAi = JSON.stringify(aiRecords[0]);
   expect(aiRecords[0]).toMatchObject({ id: "conversation-1", format: "zhandu-local-encrypted" });
@@ -110,9 +111,9 @@ test("encrypts configuration and AI history, requires unlock, and restores plain
 
   await disableLocalDataProtection();
   expect(await localDataProtectionStatus()).toEqual({ enabled: false, unlocked: false });
-  const plainConfig = await readStore("fineshell.config", "configuration");
+  const plainConfig = await readStore(LEGACY_DB_CONFIG, "configuration");
   expect(JSON.stringify(plainConfig)).toContain(SECRET_GROUP);
-  const plainAi = await readStore("fineshell.ai", "conversations");
+  const plainAi = await readStore(LEGACY_DB_AI, "conversations");
   expect(JSON.stringify(plainAi)).toContain(SECRET_MESSAGE);
   expect((await loadConfiguration()).quickCommandGroups).toEqual([SECRET_GROUP]);
 }, 120_000);

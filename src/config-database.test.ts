@@ -6,6 +6,7 @@ import {
 } from "./config-database";
 import { createDeletedHostRecord, isDeletedHostExpired } from "./configuration-mutations";
 import { DEFAULT_APP_SETTINGS } from "./app-settings";
+import { LEGACY_CONFIG_FORMAT } from "./legacy-compat";
 
 describe("migrateLegacyConfiguration", () => {
   test("migrates valid hosts and applies connection defaults", () => {
@@ -217,7 +218,7 @@ describe("configuration import and export", () => {
       "2026-07-22T00:00:00.000Z",
     );
 
-    expect(contents).toContain('"format": "fineshell-config"');
+    expect(contents).toContain(`"format": "${LEGACY_CONFIG_FORMAT}"`);
     expect(contents).toContain('"hostSort": "manual"');
     expect(contents).toContain('"settings"');
     expect(contents).toContain('"proxies"');
@@ -285,14 +286,14 @@ describe("configuration import and export", () => {
     expect(() => parseConfigurationExport("not-json")).toThrow("有效的 JSON");
     expect(() => parseConfigurationExport('{"format":"other"}')).toThrow("不是栈渡配置文件");
     expect(() =>
-      parseConfigurationExport('{"format":"fineshell-config","schemaVersion":99}'),
+      parseConfigurationExport(JSON.stringify({ format: LEGACY_CONFIG_FORMAT, schemaVersion: 99 })),
     ).toThrow("版本不受支持");
   });
 
   test("loads version one exports with the default host order", () => {
     const imported = parseConfigurationExport(
       JSON.stringify({
-        format: "fineshell-config",
+        format: LEGACY_CONFIG_FORMAT,
         schemaVersion: 1,
         hosts: [],
         history: [],
@@ -311,7 +312,7 @@ describe("configuration import and export", () => {
   test("derives known hosts from exports created before centralized management", () => {
     const imported = parseConfigurationExport(
       JSON.stringify({
-        format: "fineshell-config",
+        format: LEGACY_CONFIG_FORMAT,
         schemaVersion: 12,
         exportedAt: "2026-07-22T00:00:00.000Z",
         hosts: [
@@ -345,7 +346,7 @@ describe("configuration import and export", () => {
   test("preserves SSH Agent authentication during import", () => {
     const imported = parseConfigurationExport(
       JSON.stringify({
-        format: "fineshell-config",
+        format: LEGACY_CONFIG_FORMAT,
         schemaVersion: 8,
         hosts: [
           {
@@ -368,7 +369,7 @@ describe("configuration import and export", () => {
   test("preserves managed key references without importing passphrases", () => {
     const imported = parseConfigurationExport(
       JSON.stringify({
-        format: "fineshell-config",
+        format: LEGACY_CONFIG_FORMAT,
         schemaVersion: 9,
         hosts: [
           {
@@ -404,7 +405,7 @@ describe("configuration import and export", () => {
     expect(imported.sshKeys[0]).not.toHaveProperty("passphrase");
   });
 
-  test("preserves FineShell-managed key references without exporting key contents", () => {
+  test("preserves Zhandu-managed key references without exporting key contents", () => {
     const contents = serializeConfigurationExport(
       {
         ...migrateLegacyConfiguration(null, null, "2026-07-27T00:00:00.000Z"),

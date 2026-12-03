@@ -13,12 +13,12 @@ test("SMTP 465 uses authenticated TLS and sends verification to one recipient", 
   let options;
   let message;
   const sendCode = createVerificationMailer({
-    FINESHELL_SYNC_MAIL_PROVIDER: "smtp",
-    FINESHELL_SYNC_MAIL_FROM: "sync@example.com",
-    FINESHELL_SYNC_SMTP_HOST: "smtp.example.com",
-    FINESHELL_SYNC_SMTP_PORT: "465",
-    FINESHELL_SYNC_SMTP_USER: "user",
-    FINESHELL_SYNC_SMTP_PASSWORD: "test-only-password",
+    ZDSHELL_SYNC_MAIL_PROVIDER: "smtp",
+    ZDSHELL_SYNC_MAIL_FROM: "sync@example.com",
+    ZDSHELL_SYNC_SMTP_HOST: "smtp.example.com",
+    ZDSHELL_SYNC_SMTP_PORT: "465",
+    ZDSHELL_SYNC_SMTP_USER: "user",
+    ZDSHELL_SYNC_SMTP_PASSWORD: "test-only-password",
   }, (value) => {
     options = value;
     return { async sendMail(value) { message = value; return { accepted: [value.to.address] }; } };
@@ -39,7 +39,7 @@ test("SMTP 465 uses authenticated TLS and sends verification to one recipient", 
 });
 
 test("invite and verification are bound to one email, consumed once, and allow a device rename", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "fineshell-invite-"));
+  const dir = await mkdtemp(join(tmpdir(), "zdshell-invite-"));
   const database = join(dir, "vault.sqlite");
   const sent = [];
   const server = createSyncServer(database, {
@@ -106,7 +106,7 @@ test("invite and verification are bound to one email, consumed once, and allow a
 });
 
 test("validates a vault status probe and rate limits untrusted forwarded IPs", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "fineshell-sync-control-"));
+  const dir = await mkdtemp(join(tmpdir(), "zdshell-sync-control-"));
   const server = createSyncServer(join(dir, "vault.sqlite"));
   try {
     server.listen(0, "127.0.0.1");
@@ -146,7 +146,7 @@ test("validates a vault status probe and rate limits untrusted forwarded IPs", a
 });
 
 test("migrates a legacy session without forcing the device to log in", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "fineshell-legacy-sync-"));
+  const dir = await mkdtemp(join(tmpdir(), "zdshell-legacy-sync-"));
   const database = join(dir, "vault.sqlite");
   const token = randomBytes(32).toString("base64url");
   const db = new DatabaseSync(database);
@@ -185,7 +185,7 @@ test("migrates a legacy session without forcing the device to log in", async () 
 });
 
 test("sync isolates accounts and accepts only the current revision", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "fineshell-sync-"));
+  const dir = await mkdtemp(join(tmpdir(), "zdshell-sync-"));
   const database = join(dir, "vault.sqlite");
   let server = createSyncServer(database);
   try {

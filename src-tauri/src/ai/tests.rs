@@ -1208,7 +1208,7 @@ fn recognizes_standard_stream_and_tool_probe_responses() {
         "choices": [{
             "message": {
                 "tool_calls": [{
-                    "function": { "name": "fineshell_capability_probe" }
+                    "function": { "name": "zdshell_capability_probe" }
                 }]
             }
         }]

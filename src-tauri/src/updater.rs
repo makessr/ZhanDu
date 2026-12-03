@@ -174,7 +174,7 @@ fn route_url(route: &UpdateRoute, source: &Url) -> Result<Url, String> {
     }
 }
 
-fn validate_fineshell_download_url(manifest: &Url, url: &Url) -> Result<(), String> {
+fn validate_zdshell_download_url(manifest: &Url, url: &Url) -> Result<(), String> {
     let releases = manifest
         .join("../../download/")
         .map_err(|_| "无法确定受信任的更新下载路径".to_string())?;
@@ -234,7 +234,7 @@ pub(crate) async fn application_update_check(
         match updater.check().await {
             Ok(None) => return Ok(None),
             Ok(Some(mut update)) => {
-                if let Err(error) = validate_fineshell_download_url(&source, &update.download_url) {
+                if let Err(error) = validate_zdshell_download_url(&source, &update.download_url) {
                     last_error = Some(error);
                     continue;
                 }
@@ -266,7 +266,7 @@ pub(crate) async fn application_update_check(
                 return Ok(Some(metadata));
             }
             Err(error) => {
-                log::warn!(target: "fineshell::updater", "更新线路 {} 检查失败：{error}", route.label);
+                log::warn!(target: "zdshell::updater", "更新线路 {} 检查失败：{error}", route.label);
                 last_error = Some(error.to_string());
             }
         }
@@ -323,7 +323,7 @@ pub(crate) async fn application_update_download_and_install(
     let bytes = match first_result {
         Ok(bytes) => bytes,
         Err(error) if pending.update.download_url != pending.direct_download_url => {
-            log::warn!(target: "fineshell::updater", "镜像线路 {} 下载失败，回退 GitHub：{error}", pending.route);
+            log::warn!(target: "zdshell::updater", "镜像线路 {} 下载失败，回退 GitHub：{error}", pending.route);
             pending.update.download_url = pending.direct_download_url.clone();
             let _ = on_event.send(ApplicationUpdateDownloadEvent::Fallback {
                 route: "GitHub 直连".to_string(),
@@ -380,7 +380,7 @@ pub(crate) async fn application_update_test_route(
     let source = updater_source(&app, OPERATION)?;
     let client = reqwest::Client::builder()
         .timeout(CHECK_TIMEOUT)
-        .user_agent("FineShell updater route test")
+        .user_agent("ZhanDu updater route test")
         .build()
         .map_err(|error| command_error(OPERATION, error))?;
     let mut last_error = None;
@@ -428,7 +428,7 @@ pub(crate) async fn application_update_test_route(
 #[cfg(test)]
 mod tests {
     use super::{
-        mirrored_url, normalized_mirror_prefix, update_routes, validate_fineshell_download_url,
+        mirrored_url, normalized_mirror_prefix, update_routes, validate_zdshell_download_url,
         ApplicationUpdateRequest, BUILTIN_MIRRORS,
     };
     use tauri::Url;
@@ -443,7 +443,7 @@ mod tests {
     #[test]
     fn accepts_only_release_downloads_from_the_manifest_repository() {
         let source =
-            Url::parse("https://github.com/makessr/FineShell/releases/latest/download/latest.json")
+            Url::parse("https://github.com/makessr/ZhanDu/releases/latest/download/latest.json")
                 .unwrap();
         let download = |owner, repository| {
             Url::parse(&format!(
@@ -451,17 +451,13 @@ mod tests {
             ))
             .unwrap()
         };
-        assert!(
-            validate_fineshell_download_url(&source, &download("makessr", "FineShell")).is_ok()
-        );
-        assert!(
-            validate_fineshell_download_url(&source, &download("Max0897", "FineShell")).is_err()
-        );
-        let other_repository = download("makessr", "FineShell-other");
-        assert!(validate_fineshell_download_url(&source, &other_repository).is_err());
-        let mut insecure = download("makessr", "FineShell");
+        assert!(validate_zdshell_download_url(&source, &download("makessr", "ZhanDu")).is_ok());
+        assert!(validate_zdshell_download_url(&source, &download("Max0897", "ZhanDu")).is_err());
+        let other_repository = download("makessr", "ZhanDu-other");
+        assert!(validate_zdshell_download_url(&source, &other_repository).is_err());
+        let mut insecure = download("makessr", "ZhanDu");
         insecure.set_scheme("http").unwrap();
-        assert!(validate_fineshell_download_url(&source, &insecure).is_err());
+        assert!(validate_zdshell_download_url(&source, &insecure).is_err());
     }
 
     #[test]

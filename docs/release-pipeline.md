@@ -119,13 +119,13 @@ v0.6.3 已在栈渡独立渠道公开。公开更新清单与签名草稿的 SHA
 
 ```powershell
 npm ci --prefix sync-server --ignore-scripts
-npm install --prefix "$env:TEMP/FineShellSmokeDeps" --ignore-scripts ssh2
-pwsh -File ./scripts/windows-smoke/sync.ps1 -Ssh2Module "$env:TEMP/FineShellSmokeDeps/node_modules/ssh2/lib/index.js"
+npm install --prefix "$env:TEMP/ZhanDuSmokeDeps" --ignore-scripts ssh2
+pwsh -File ./scripts/windows-smoke/sync.ps1 -Ssh2Module "$env:TEMP/ZhanDuSmokeDeps/node_modules/ssh2/lib/index.js"
 ```
 
 脚本在临时目录编译测试应用，为两台模拟设备使用独立的 WebView2 配置、应用标识和系统凭据库命名空间。它通过实际设置界面注册、登录，并验证第二台设备自动收到主机、能用同步的密码和私钥打开 SSH 终端、能读取 SFTP 测试目录，以及更换恢复密钥后旧设备会话失效。正式构建不含测试配置。
 
-OTA 验收需在未安装 FineShell 的独立 Windows 测试用户或虚拟机上跑。从前一版 Release 下载并验签 x64 NSIS 安装包，等待目标版 Release 已公开，再运行以下命令。脚本通过应用内更新下载安装包，确认版本和本地测试数据，并卸载本次测试安装。
+OTA 验收需在未安装过栈渡或更早 FineShell 的独立 Windows 测试用户或虚拟机上跑。从前一版 Release 下载并验签 x64 NSIS 安装包，等待目标版 Release 已公开，再运行以下命令。脚本通过应用内更新下载安装包，确认版本和本地测试数据，并卸载本次测试安装。
 
 ```powershell
 pwsh -File ./scripts/windows-smoke/ota.ps1 -VerifiedInstaller ./FineShell_0.4.0_windows_x64-setup.exe -Baseline 0.4.0 -Target 0.4.1

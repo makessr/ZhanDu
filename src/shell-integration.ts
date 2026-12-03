@@ -1,5 +1,9 @@
 import { randomIdSuffix } from "./random-id";
-export const FINESHELL_OSC_ID = 633;
+import { LEGACY_OSC_ID, LEGACY_OSC_NAMESPACE } from "./legacy-compat";
+
+// __fineshell_* 变量/函数名已写进用户的 .bashrc/.zshrc/config.fish，
+// 改名会让旧脚本的清理逻辑失效并留下残块，因此保持原样。
+export const OSC_ID = LEGACY_OSC_ID;
 export const MAX_SHELL_COMMAND_RESULT_CHARS = 12_000;
 
 export type ShellIntegrationShell = "bash" | "zsh" | "fish";
@@ -32,7 +36,7 @@ export function parseShellIntegrationMessage(
   expectedNonce: string,
 ): ShellIntegrationMessage | null {
   const [namespace, nonce, kind, ...values] = data.split(";");
-  if (namespace !== "FineShell" || nonce !== expectedNonce) {
+  if (namespace !== LEGACY_OSC_NAMESPACE || nonce !== expectedNonce) {
     return null;
   }
   const value = values[0];
@@ -88,7 +92,7 @@ function findBytes(value: Uint8Array, pattern: Uint8Array) {
 
 function lifecycleMarker(nonce: string, kind: string, value: string) {
   return new TextEncoder().encode(
-    `\r\u001b[2K\u001b]${FINESHELL_OSC_ID};FineShell;${nonce};${kind};${value}\u0007`,
+    `\r\u001b[2K\u001b]${OSC_ID};${LEGACY_OSC_NAMESPACE};${nonce};${kind};${value}\u0007`,
   );
 }
 
@@ -175,11 +179,11 @@ function shellCrossQuote(value: string) {
 }
 
 function shellIntegrationEndMarker(statusExpression: string) {
-  return `printf '\\033]${FINESHELL_OSC_ID};FineShell;%s;end;%s\\007' "$__fineshell_nonce" ${statusExpression}`;
+  return `printf '\\033]${OSC_ID};${LEGACY_OSC_NAMESPACE};%s;end;%s\\007' "$__fineshell_nonce" ${statusExpression}`;
 }
 
 function shellIntegrationCwdMarker() {
-  return `case "$PWD" in *[[:cntrl:]]*) ;; /*) printf '\\033]${FINESHELL_OSC_ID};FineShell;%s;cwd;%s\\007' "$__fineshell_nonce" "$PWD";; esac`;
+  return `case "$PWD" in *[[:cntrl:]]*) ;; /*) printf '\\033]${OSC_ID};${LEGACY_OSC_NAMESPACE};%s;cwd;%s\\007' "$__fineshell_nonce" "$PWD";; esac`;
 }
 
 /**
@@ -187,19 +191,19 @@ function shellIntegrationCwdMarker() {
  * with fish's own `string match` builtin instead of the POSIX `case` form.
  */
 function fishIntegrationCwdMarker() {
-  return `if string match -q '/*' "$PWD"; and not string match -q -r '[[:cntrl:]]' "$PWD"; printf '\\033]${FINESHELL_OSC_ID};FineShell;%s;cwd;%s\\007' "$__fineshell_nonce" "$PWD"; end`;
+  return `if string match -q '/*' "$PWD"; and not string match -q -r '[[:cntrl:]]' "$PWD"; printf '\\033]${OSC_ID};${LEGACY_OSC_NAMESPACE};%s;cwd;%s\\007' "$__fineshell_nonce" "$PWD"; end`;
 }
 
 function shellIntegrationReadyMarker(shell: ShellIntegrationShell) {
-  return `printf '\\r\\033[2K\\033]${FINESHELL_OSC_ID};FineShell;%s;ready;${shell}\\007' "$__fineshell_nonce"`;
+  return `printf '\\r\\033[2K\\033]${OSC_ID};${LEGACY_OSC_NAMESPACE};%s;ready;${shell}\\007' "$__fineshell_nonce"`;
 }
 
 function shellIntegrationUnsupportedMarker(nonce: string) {
-  return `printf '\\r\\033[2K\\033]${FINESHELL_OSC_ID};FineShell;%s;unavailable;unsupported-shell\\007' ${shellSingleQuote(nonce)}`;
+  return `printf '\\r\\033[2K\\033]${OSC_ID};${LEGACY_OSC_NAMESPACE};%s;unavailable;unsupported-shell\\007' ${shellSingleQuote(nonce)}`;
 }
 
 function shellIntegrationDisabledMarker(nonce: string) {
-  return `printf '\\r\\033[2K\\033]${FINESHELL_OSC_ID};FineShell;%s;disabled;tty\\007' ${shellSingleQuote(nonce)}`;
+  return `printf '\\r\\033[2K\\033]${OSC_ID};${LEGACY_OSC_NAMESPACE};%s;disabled;tty\\007' ${shellSingleQuote(nonce)}`;
 }
 
 function bashInstallScript(nonce: string) {

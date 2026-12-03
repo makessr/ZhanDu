@@ -37,14 +37,15 @@ import {
   isEncryptedLocalRecord,
   isLocalDataEncryptionEnabled,
 } from "./local-encryption";
+import { LEGACY_CONFIG_FORMAT, LEGACY_DB_CONFIG, LEGACY_STORAGE_PREFIX } from "./legacy-compat";
 
-const DATABASE_NAME = "fineshell.config";
+const DATABASE_NAME = LEGACY_DB_CONFIG;
 const DATABASE_VERSION = 1;
 const CONFIGURATION_STORE = "configuration";
 const CONFIGURATION_ID = "primary";
-const HOSTS_STORAGE_KEY = "fineshell.hosts";
+const HOSTS_STORAGE_KEY = `${LEGACY_STORAGE_PREFIX}hosts`;
 const LEGACY_COMMAND_GROUPS_KEY = "zhandu.quick-command-groups";
-const HISTORY_STORAGE_KEY = "fineshell.connection-history";
+const HISTORY_STORAGE_KEY = `${LEGACY_STORAGE_PREFIX}connection-history`;
 
 export const CONFIGURATION_SCHEMA_VERSION = 19;
 export const CONFIGURATION_EXPORT_VERSION = 15;
@@ -76,7 +77,7 @@ export interface DeletedHostRecord {
   expiresAt: string;
 }
 
-export interface FineShellConfiguration {
+export interface ZhanduConfiguration {
   id: typeof CONFIGURATION_ID;
   schemaVersion: typeof CONFIGURATION_SCHEMA_VERSION;
   hosts: HostRecord[];
@@ -97,8 +98,8 @@ export interface FineShellConfiguration {
   updatedAt: string;
 }
 
-export interface FineShellConfigurationExport {
-  format: "fineshell-config";
+export interface ZhanduConfigurationExport {
+  format: typeof LEGACY_CONFIG_FORMAT;
   schemaVersion: typeof CONFIGURATION_EXPORT_VERSION;
   exportedAt: string;
   hosts: HostRecord[];
@@ -521,7 +522,7 @@ export function migrateLegacyConfiguration(
   storedHosts: string | null,
   storedHistory: string | null,
   now = new Date().toISOString(),
-): FineShellConfiguration {
+): ZhanduConfiguration {
   const hosts = sanitizeList(parseLegacyList(storedHosts), sanitizeHost);
   const history = applyConnectionHistoryPolicy(
     sanitizeList(parseLegacyList(storedHistory), sanitizeHistoryRecord),
@@ -549,7 +550,7 @@ export function migrateLegacyConfiguration(
   };
 }
 
-function normalizeConfiguration(value: unknown): FineShellConfiguration {
+function normalizeConfiguration(value: unknown): ZhanduConfiguration {
   if (!isRecord(value)) return migrateLegacyConfiguration(null, null);
   if (
     typeof value.schemaVersion === "number" &&
@@ -593,7 +594,7 @@ function normalizeConfiguration(value: unknown): FineShellConfiguration {
 }
 
 export function createBackup(
-  configuration: FineShellConfiguration,
+  configuration: ZhanduConfiguration,
   reason: string,
   now = new Date().toISOString(),
 ): ConfigurationBackup {
@@ -616,7 +617,7 @@ export function createBackup(
 
 export function serializeConfigurationExport(
   configuration: Pick<
-    FineShellConfiguration,
+    ZhanduConfiguration,
     | "hosts"
     | "history"
     | "proxies"
@@ -627,12 +628,12 @@ export function serializeConfigurationExport(
     | "knownHosts"
     | "settings"
   > &
-    Partial<Pick<FineShellConfiguration, "quickCommandGroups">>,
+    Partial<Pick<ZhanduConfiguration, "quickCommandGroups">>,
   now = new Date().toISOString(),
 ) {
   const settings = sanitizeAppSettings(configuration.settings);
-  const exported: FineShellConfigurationExport = {
-    format: "fineshell-config",
+  const exported: ZhanduConfigurationExport = {
+    format: LEGACY_CONFIG_FORMAT,
     schemaVersion: CONFIGURATION_EXPORT_VERSION,
     exportedAt: now,
     hosts: sanitizeList(configuration.hosts, sanitizeHost),
@@ -662,7 +663,7 @@ export function parseConfigurationExport(contents: string) {
   } catch {
     throw new Error("配置文件不是有效的 JSON");
   }
-  if (!isRecord(value) || value.format !== "fineshell-config") {
+  if (!isRecord(value) || value.format !== LEGACY_CONFIG_FORMAT) {
     throw new Error("不是栈渡配置文件");
   }
   if (
@@ -747,7 +748,7 @@ async function decodeConfigurationRecord(stored: unknown) {
   return normalizeConfiguration(stored);
 }
 
-async function encodeConfigurationRecord(configuration: FineShellConfiguration) {
+async function encodeConfigurationRecord(configuration: ZhanduConfiguration) {
   if (!(await isLocalDataEncryptionEnabled())) return configuration;
   return { id: CONFIGURATION_ID, ...(await encryptLocalValue(configuration)) };
 }
@@ -811,9 +812,7 @@ export async function loadConfiguration() {
   return stored ?? normalizeConfiguration(undefined);
 }
 
-export function updateConfiguration(
-  update: (current: FineShellConfiguration) => FineShellConfiguration,
-) {
+export function updateConfiguration(update: (current: ZhanduConfiguration) => ZhanduConfiguration) {
   const task = configurationWriteQueue.then(async () => {
     await ensureInitialized();
     await assertLocalDataAccessible();

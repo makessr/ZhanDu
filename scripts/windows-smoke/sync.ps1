@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Repository = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $Ssh2Module = (Resolve-Path -LiteralPath $Ssh2Module).Path
-$root = Join-Path ([IO.Path]::GetTempPath()) ('fineshell-sync-smoke-' + [guid]::NewGuid().ToString('N'))
+$root = Join-Path ([IO.Path]::GetTempPath()) ('zdshell-sync-smoke-' + [guid]::NewGuid().ToString('N'))
 $src = Join-Path $root 'src-tauri'
 New-Item -ItemType Directory -Path $src | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $Repository 'src-tauri') -Force |
@@ -29,7 +29,7 @@ $lib = $lib.Replace('.build(tauri::generate_context!())', '.build(smoke_context(
 $lib += @'
 
 fn smoke_profile() -> String {
-    let name = std::env::var("FINESHELL_SMOKE_PROFILE").expect("explicit smoke profile required");
+    let name = std::env::var("ZDSHELL_SMOKE_PROFILE").expect("explicit smoke profile required");
     assert!(name.starts_with("smoke-") && name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-'));
     name
 }
@@ -50,25 +50,25 @@ foreach ($name in @('credentials.rs','host_sync.rs')) {
     $path = Join-Path $src "src/$name"
     $contents = Get-Content -LiteralPath $path -Raw
     $isolated = $contents -replace 'keyring::Entry::new\(([A-Z_]+),', 'keyring::Entry::new(&crate::smoke_service($1),'
-    if ($isolated -eq $contents) { throw "FineShell credential entry changed in $name" }
+    if ($isolated -eq $contents) { throw "ZDshell credential entry changed in $name" }
     Set-Content -LiteralPath $path -Value $isolated -NoNewline -Encoding utf8
 }
 
 Push-Location $Repository
 try {
     & $Bun run build
-    if ($LASTEXITCODE) { throw 'FineShell frontend build failed' }
+    if ($LASTEXITCODE) { throw 'ZDshell frontend build failed' }
     Copy-Item -LiteralPath (Join-Path $Repository 'dist') -Destination $root -Recurse
     $target = if ($TargetDirectory) { [IO.Path]::GetFullPath($TargetDirectory) } else { Join-Path $root 'target' }
     & $Cargo build --manifest-path (Join-Path $src 'Cargo.toml') --target-dir $target --locked --features tauri/custom-protocol
-    if ($LASTEXITCODE) { throw 'FineShell native build failed' }
+    if ($LASTEXITCODE) { throw 'ZDshell native build failed' }
 } finally {
     Pop-Location
 }
 
 $binary = Join-Path $root 'zdshell.exe'
 Copy-Item -LiteralPath (Join-Path $target 'debug/zdshell.exe') -Destination $binary
-$oldProfile = $env:FINESHELL_SMOKE_PROFILE
+$oldProfile = $env:ZDSHELL_SMOKE_PROFILE
 $oldWebView = $env:WEBVIEW2_USER_DATA_FOLDER
 $oldFlags = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
 $oldDevice = $env:ZHANDU_SMOKE_DEVICE_B_PID
@@ -83,7 +83,7 @@ try {
         $port = ([Net.IPEndPoint]$listener.LocalEndpoint).Port
         $listener.Stop()
         $ports += $port
-        $env:FINESHELL_SMOKE_PROFILE = "smoke-$([guid]::NewGuid().ToString('N'))-$device"
+        $env:ZDSHELL_SMOKE_PROFILE = "smoke-$([guid]::NewGuid().ToString('N'))-$device"
         $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $root $device
         $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
         $apps += Start-Process -FilePath $binary -WindowStyle Hidden -PassThru
@@ -91,14 +91,14 @@ try {
 
     $env:ZHANDU_SMOKE_DEVICE_B_PID = [string]$apps[1].Id
     & $Node (Join-Path $PSScriptRoot 'sync.mjs') $ports[0] $ports[1] $Ssh2Module
-    if ($LASTEXITCODE) { throw 'FineShell desktop synchronization smoke test failed' }
+    if ($LASTEXITCODE) { throw 'ZDshell desktop synchronization smoke test failed' }
 } finally {
     foreach ($app in $apps) {
         if (!$app.HasExited -and (!$app.CloseMainWindow() -or !$app.WaitForExit(3500))) {
             Stop-Process -Id $app.Id -ErrorAction SilentlyContinue
         }
     }
-    $env:FINESHELL_SMOKE_PROFILE = $oldProfile
+    $env:ZDSHELL_SMOKE_PROFILE = $oldProfile
     $env:WEBVIEW2_USER_DATA_FOLDER = $oldWebView
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $oldFlags
     $env:ZHANDU_SMOKE_DEVICE_B_PID = $oldDevice

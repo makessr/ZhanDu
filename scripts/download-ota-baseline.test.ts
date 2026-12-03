@@ -27,6 +27,7 @@ describe("OTA version ordering", () => {
 
 describe("OTA baseline asset selection", () => {
   test("accepts historical and rebranded installers on each platform", () => {
+    // 兼容：历史发布资产名，勿改
     expect(baselineAssetNames("windows-x64", "1.2.2")).toEqual([
       "FineShell_1.2.2_windows_x64-setup.exe",
       "ZhanDu_1.2.2_windows_x64-setup.exe",
@@ -64,6 +65,7 @@ describe("OTA release and feed validation", () => {
 
   test("validates public feed URLs and signatures", () => {
     const repository = "makessr/ZhanDu";
+    // 兼容：历史发布资产名，勿改
     const valid = {
       version: "1.2.4",
       platforms: {
@@ -99,6 +101,7 @@ describe("OTA release and feed validation", () => {
 
   test("requires exactly one public baseline installer with a digest", () => {
     const digest = "sha256:" + "b".repeat(64);
+    // 兼容：历史发布资产名，勿改
     const assets = [
       { name: "FineShell_1.2.2_windows_x64-setup.exe", digest },
       { name: "ZhanDu_1.2.2_windows_x64-setup.exe" },

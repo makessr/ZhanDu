@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import contract from "../protocol/contract.json";
 import {
-  FineShellCommandError,
+  ZhanduCommandError,
   PROTOCOL_VERSION,
   normalizeCommandError,
   type AgentActionStatus,
@@ -89,7 +89,7 @@ describe("Tauri shared protocol", () => {
       retryable: false,
     });
 
-    expect(error).toBeInstanceOf(FineShellCommandError);
+    expect(error).toBeInstanceOf(ZhanduCommandError);
     expect(error.code).toBe("permission_denied");
     expect(error.message).toBe("无法读取配置文件：Permission denied");
     expect(error.operation).toBe("read_config_file");

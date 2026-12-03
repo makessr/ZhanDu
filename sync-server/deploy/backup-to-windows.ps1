@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security.Cryptography.ProtectedData
 $scope = [Security.Cryptography.DataProtectionScope]::CurrentUser
 
+# 远程路径 /opt/fineshell-sync、/var/lib/fineshell-sync 沿用既有部署目录，故保留原名。
 $script = @'
 set -eu
 umask 077
@@ -34,7 +35,7 @@ $ssh.CreateNoWindow = $true
     '-o','ConnectTimeout=10','-o','ServerAliveInterval=10','-o','ServerAliveCountMax=3',
     $SshTarget,($script -replace "\r",'')) | ForEach-Object { $ssh.ArgumentList.Add($_) }
 
-$guard = [Threading.Mutex]::new($false, 'Local\FineShellSyncDatabaseBackup')
+$guard = [Threading.Mutex]::new($false, 'Local\ZDSHELLSyncDatabaseBackup')
 $acquired = $false
 $payload = $null
 try {

@@ -542,7 +542,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "fineshell-terminal-log-{}-{unique}",
+            "zdshell-terminal-log-{}-{unique}",
             std::process::id()
         ));
         fs::create_dir(&directory).unwrap();
@@ -577,7 +577,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "fineshell-terminal-log-missing-{}-{unique}",
+            "zdshell-terminal-log-missing-{}-{unique}",
             std::process::id()
         ));
         let directory = root.join("nested");

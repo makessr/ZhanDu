@@ -15,7 +15,7 @@ describe("Windows workspace startup", () => {
     Object.defineProperty(globalThis, "isTauri", { configurable: true, value: true });
     Object.defineProperty(navigator, "platform", { configurable: true, value: "Win32" });
     document.body.innerHTML = '<div id="startup-loader" role="status"></div>';
-    window.addEventListener("fineshell:workspace-ready", onReady);
+    window.addEventListener("zdshell:workspace-ready", onReady);
     mockWindows("main");
     mockIPC((command) => {
       if (command === "plugin:window|show") shows.push(command);
@@ -31,7 +31,7 @@ describe("Windows workspace startup", () => {
       expect(readyCount).toBe(1);
       expect(document.getElementById("startup-loader")).not.toBeNull();
     } finally {
-      window.removeEventListener("fineshell:workspace-ready", onReady);
+      window.removeEventListener("zdshell:workspace-ready", onReady);
       document.body.innerHTML = "";
       clearMocks();
       if (isTauriDescriptor) Object.defineProperty(globalThis, "isTauri", isTauriDescriptor);

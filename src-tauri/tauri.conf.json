@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "FineShell",
+  "productName": "ZDshell",
   "version": "0.11.2",
   "identifier": "com.zdshell.app",
   "build": {

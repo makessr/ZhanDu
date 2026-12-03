@@ -319,33 +319,33 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires FINESHELL_LIVE_ADDRESS and FINESHELL_LIVE_PROXY_* settings"]
+    #[ignore = "requires ZDSHELL_LIVE_ADDRESS and ZDSHELL_LIVE_PROXY_* settings"]
     fn handshakes_ssh_through_a_live_proxy() -> Result<(), String> {
-        let proxy_type = match std::env::var("FINESHELL_LIVE_PROXY_TYPE")
+        let proxy_type = match std::env::var("ZDSHELL_LIVE_PROXY_TYPE")
             .unwrap_or_else(|_| "socks5".to_string())
             .as_str()
         {
             "http" => ProxyType::Http,
             "socks5" => ProxyType::Socks5,
-            _ => return Err("FINESHELL_LIVE_PROXY_TYPE 仅支持 http 或 socks5".to_string()),
+            _ => return Err("ZDSHELL_LIVE_PROXY_TYPE 仅支持 http 或 socks5".to_string()),
         };
         let proxy = ProxyConfig {
-            id: "fineshell-live-proxy".to_string(),
+            id: "zdshell-live-proxy".to_string(),
             proxy_type,
-            address: std::env::var("FINESHELL_LIVE_PROXY_ADDRESS")
-                .map_err(|_| "缺少 FINESHELL_LIVE_PROXY_ADDRESS".to_string())?,
-            port: std::env::var("FINESHELL_LIVE_PROXY_PORT")
-                .map_err(|_| "缺少 FINESHELL_LIVE_PROXY_PORT".to_string())?
+            address: std::env::var("ZDSHELL_LIVE_PROXY_ADDRESS")
+                .map_err(|_| "缺少 ZDSHELL_LIVE_PROXY_ADDRESS".to_string())?,
+            port: std::env::var("ZDSHELL_LIVE_PROXY_PORT")
+                .map_err(|_| "缺少 ZDSHELL_LIVE_PROXY_PORT".to_string())?
                 .parse::<u16>()
-                .map_err(|error| format!("FINESHELL_LIVE_PROXY_PORT 无效：{error}"))?,
+                .map_err(|error| format!("ZDSHELL_LIVE_PROXY_PORT 无效：{error}"))?,
             username: None,
         };
-        let address = std::env::var("FINESHELL_LIVE_ADDRESS")
-            .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?;
-        let port = std::env::var("FINESHELL_LIVE_PORT")
+        let address = std::env::var("ZDSHELL_LIVE_ADDRESS")
+            .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?;
+        let port = std::env::var("ZDSHELL_LIVE_PORT")
             .unwrap_or_else(|_| "22".to_string())
             .parse::<u16>()
-            .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?;
+            .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?;
         let stream = connect(&address, port, Some(&proxy), 10)?;
         let mut session = ssh2::Session::new().map_err(|error| error.to_string())?;
         session.set_timeout(10_000);

@@ -204,7 +204,7 @@ fn emit_command_progress(
     ) {
         Ok(events) => emit_task_events(app, events),
         Err(error) => {
-            log::warn!(target: "fineshell::agent", "记录 AI 后台命令进度失败: {error}");
+            log::warn!(target: "zdshell::agent", "记录 AI 后台命令进度失败: {error}");
         }
     }
 }
@@ -419,11 +419,10 @@ mod tests {
 
     #[test]
     fn stops_the_whole_command_when_the_directory_is_unavailable() {
-        let marker =
-            std::env::temp_dir().join(format!("fineshell-cd-guard-{}", std::process::id()));
+        let marker = std::env::temp_dir().join(format!("zdshell-cd-guard-{}", std::process::id()));
         let _ = std::fs::remove_file(&marker);
         let command = format!("true; touch '{}'", marker.display());
-        let script = directory_script(&command, Some("/nonexistent/fineshell-test")).unwrap();
+        let script = directory_script(&command, Some("/nonexistent/zdshell-test")).unwrap();
         let status = std::process::Command::new("sh")
             .arg("-c")
             .arg(&script)

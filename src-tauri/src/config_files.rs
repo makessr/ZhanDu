@@ -267,7 +267,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir().join(format!(
-            "fineshell-config-{name}-{}-{unique}",
+            "zdshell-config-{name}-{}-{unique}",
             std::process::id()
         ))
     }

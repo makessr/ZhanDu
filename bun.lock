@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "fineshell",
+      "name": "zhandu",
       "dependencies": {
         "@arco-design/web-react": "^2.66.16",
         "@serenity-kit/opaque": "1.1.0",

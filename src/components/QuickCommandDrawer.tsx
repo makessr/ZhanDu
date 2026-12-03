@@ -1,6 +1,6 @@
 import QuickCommandEditorModal from "./QuickCommandEditorModal";
 import { addQuickCommandGroup, upsertQuickCommand } from "../configuration-mutations";
-import type { FineShellConfiguration } from "../config-database";
+import type { ZhanduConfiguration } from "../config-database";
 import { emitProtocolEventTo } from "../tauri-protocol";
 import { isTauri } from "@tauri-apps/api/core";
 import { WorkspaceToolSurface } from "./WorkspaceToolPanel";
@@ -31,7 +31,7 @@ interface QuickCommandDrawerProps {
   onAfterClose?: () => void;
   onCancel?: () => void;
   onSend: (command: string, execute: boolean, sessionId?: string) => Promise<void>;
-  onLibraryChange?: (configuration: FineShellConfiguration) => void;
+  onLibraryChange?: (configuration: ZhanduConfiguration) => void;
   savedGroups: string[];
   targets?: { label: string; value: string }[];
   visible: boolean;
@@ -174,7 +174,7 @@ function QuickCommandDrawer({
     }
   };
 
-  function applyLibraryChange(configuration: FineShellConfiguration) {
+  function applyLibraryChange(configuration: ZhanduConfiguration) {
     onLibraryChange?.(configuration);
     if (isTauri()) {
       void Promise.allSettled([

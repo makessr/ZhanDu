@@ -451,7 +451,7 @@ function classifyLegacyError(message: string): {
   return { code: "internal", retryable: false };
 }
 
-export class FineShellCommandError extends Error {
+export class ZhanduCommandError extends Error {
   readonly code: CommandErrorCode;
   readonly retryable: boolean;
   readonly operation: TauriCommand;
@@ -459,7 +459,7 @@ export class FineShellCommandError extends Error {
 
   constructor(payload: CommandErrorPayload) {
     super(payload.message);
-    this.name = "FineShellCommandError";
+    this.name = "ZhanduCommandError";
     this.code = payload.code;
     this.retryable = payload.retryable;
     this.operation = payload.operation;
@@ -481,11 +481,8 @@ export class FineShellCommandError extends Error {
   }
 }
 
-export function normalizeCommandError(
-  operation: TauriCommand,
-  error: unknown,
-): FineShellCommandError {
-  if (error instanceof FineShellCommandError) return error;
+export function normalizeCommandError(operation: TauriCommand, error: unknown): ZhanduCommandError {
+  if (error instanceof ZhanduCommandError) return error;
   if (isRecord(error)) {
     const code = error.code;
     const message = error.message;
@@ -494,7 +491,7 @@ export function normalizeCommandError(
       ERROR_CODES.has(code as CommandErrorCode) &&
       typeof message === "string"
     ) {
-      return new FineShellCommandError({
+      return new ZhanduCommandError({
         code: code as CommandErrorCode,
         message,
         retryable: error.retryable === true,
@@ -507,7 +504,7 @@ export function normalizeCommandError(
     }
   }
   const message = error instanceof Error ? error.message : String(error);
-  return new FineShellCommandError({
+  return new ZhanduCommandError({
     ...classifyLegacyError(message),
     message,
     operation,
@@ -547,7 +544,7 @@ export function emitProtocolEventTo<E extends TauriEvent>(
 export async function verifyProtocolVersion() {
   const result = await invokeProtocolCommand<ProtocolVersionResult>("protocol_version");
   if (result.version !== PROTOCOL_VERSION) {
-    throw new FineShellCommandError({
+    throw new ZhanduCommandError({
       code: "unsupported",
       message: `前后端协议版本不一致（前端 ${PROTOCOL_VERSION}，后端 ${result.version}）`,
       operation: "protocol_version",

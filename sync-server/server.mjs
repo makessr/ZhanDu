@@ -465,7 +465,7 @@ export function createSyncServer(databasePath, options = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const databasePath = syncEnv("DATABASE");
-  if (!databasePath) throw new Error("Set ZDSHELL_SYNC_DATABASE (or FINESHELL_SYNC_DATABASE) to a persistent SQLite file");
+  if (!databasePath) throw new Error("Set ZDSHELL_SYNC_DATABASE to a persistent SQLite file");
   const port = Number(syncEnv("PORT") ?? 8787);
   const host = syncEnv("HOST") || "127.0.0.1";
   const registration = syncEnv("REGISTRATION") || "open";

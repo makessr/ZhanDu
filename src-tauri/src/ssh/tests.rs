@@ -142,17 +142,17 @@ fn starts_and_validates_a_dynamic_forward_listener() {
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_* environment variables and a stored password"]
+#[ignore = "requires ZDSHELL_LIVE_* environment variables and a stored password"]
 fn forwards_a_live_ssh_banner_through_a_local_listener() -> Result<(), String> {
-    let host_id = std::env::var("FINESHELL_LIVE_HOST_ID")
-        .map_err(|_| "缺少 FINESHELL_LIVE_HOST_ID".to_string())?;
-    let address = std::env::var("FINESHELL_LIVE_ADDRESS")
-        .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?;
-    let port = std::env::var("FINESHELL_LIVE_PORT")
+    let host_id = std::env::var("ZDSHELL_LIVE_HOST_ID")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_HOST_ID".to_string())?;
+    let address = std::env::var("ZDSHELL_LIVE_ADDRESS")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?;
+    let port = std::env::var("ZDSHELL_LIVE_PORT")
         .unwrap_or_else(|_| "22".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?;
-    let username = std::env::var("FINESHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
+        .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?;
+    let username = std::env::var("ZDSHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
     let config = SshAuthConfig {
         host_id,
         address: address.clone(),
@@ -162,7 +162,7 @@ fn forwards_a_live_ssh_banner_through_a_local_listener() -> Result<(), String> {
         private_key_path: None,
         connect_timeout_seconds: 10,
         keep_alive_interval_seconds: 5,
-        expected_fingerprint: std::env::var("FINESHELL_LIVE_FINGERPRINT").ok(),
+        expected_fingerprint: std::env::var("ZDSHELL_LIVE_FINGERPRINT").ok(),
         proxy: None,
         jump_host: None,
     };
@@ -233,17 +233,17 @@ fn forwards_a_live_ssh_banner_through_a_local_listener() -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_* environment variables and a stored password"]
+#[ignore = "requires ZDSHELL_LIVE_* environment variables and a stored password"]
 fn forwards_a_live_ssh_banner_through_a_dynamic_socks5_listener() -> Result<(), String> {
-    let host_id = std::env::var("FINESHELL_LIVE_HOST_ID")
-        .map_err(|_| "缺少 FINESHELL_LIVE_HOST_ID".to_string())?;
-    let address = std::env::var("FINESHELL_LIVE_ADDRESS")
-        .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?;
-    let port = std::env::var("FINESHELL_LIVE_PORT")
+    let host_id = std::env::var("ZDSHELL_LIVE_HOST_ID")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_HOST_ID".to_string())?;
+    let address = std::env::var("ZDSHELL_LIVE_ADDRESS")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?;
+    let port = std::env::var("ZDSHELL_LIVE_PORT")
         .unwrap_or_else(|_| "22".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?;
-    let username = std::env::var("FINESHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
+        .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?;
+    let username = std::env::var("ZDSHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
     let config = SshAuthConfig {
         host_id,
         address: address.clone(),
@@ -253,7 +253,7 @@ fn forwards_a_live_ssh_banner_through_a_dynamic_socks5_listener() -> Result<(), 
         private_key_path: None,
         connect_timeout_seconds: 10,
         keep_alive_interval_seconds: 5,
-        expected_fingerprint: std::env::var("FINESHELL_LIVE_FINGERPRINT").ok(),
+        expected_fingerprint: std::env::var("ZDSHELL_LIVE_FINGERPRINT").ok(),
         proxy: None,
         jump_host: None,
     };
@@ -386,21 +386,21 @@ fn forwards_a_live_ssh_banner_through_a_dynamic_socks5_listener() -> Result<(), 
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_* environment variables and a stored password"]
+#[ignore = "requires ZDSHELL_LIVE_* environment variables and a stored password"]
 fn forwards_a_live_remote_listener_to_a_local_target() -> Result<(), String> {
-    let host_id = std::env::var("FINESHELL_LIVE_HOST_ID")
-        .map_err(|_| "缺少 FINESHELL_LIVE_HOST_ID".to_string())?;
-    let address = std::env::var("FINESHELL_LIVE_ADDRESS")
-        .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?;
-    let port = std::env::var("FINESHELL_LIVE_PORT")
+    let host_id = std::env::var("ZDSHELL_LIVE_HOST_ID")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_HOST_ID".to_string())?;
+    let address = std::env::var("ZDSHELL_LIVE_ADDRESS")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?;
+    let port = std::env::var("ZDSHELL_LIVE_PORT")
         .unwrap_or_else(|_| "22".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?;
-    let remote_port = std::env::var("FINESHELL_LIVE_REMOTE_FORWARD_PORT")
+        .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?;
+    let remote_port = std::env::var("ZDSHELL_LIVE_REMOTE_FORWARD_PORT")
         .unwrap_or_else(|_| "49123".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_REMOTE_FORWARD_PORT 无效：{error}"))?;
-    let username = std::env::var("FINESHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
+        .map_err(|error| format!("ZDSHELL_LIVE_REMOTE_FORWARD_PORT 无效：{error}"))?;
+    let username = std::env::var("ZDSHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
     let config = SshAuthConfig {
         host_id,
         address,
@@ -410,7 +410,7 @@ fn forwards_a_live_remote_listener_to_a_local_target() -> Result<(), String> {
         private_key_path: None,
         connect_timeout_seconds: 10,
         keep_alive_interval_seconds: 5,
-        expected_fingerprint: std::env::var("FINESHELL_LIVE_FINGERPRINT").ok(),
+        expected_fingerprint: std::env::var("ZDSHELL_LIVE_FINGERPRINT").ok(),
         proxy: None,
         jump_host: None,
     };
@@ -431,7 +431,7 @@ fn forwards_a_live_remote_listener_to_a_local_target() -> Result<(), String> {
             match local_target.accept() {
                 Ok((mut socket, _)) => {
                     socket
-                        .write_all(b"fineshell-remote-forward-ok")
+                        .write_all(b"zdshell-remote-forward-ok")
                         .map_err(|error| format!("写入本地测试响应失败：{error}"))?;
                     return Ok(());
                 }
@@ -501,7 +501,7 @@ fn forwards_a_live_remote_listener_to_a_local_target() -> Result<(), String> {
             Ok(0) => {}
             Ok(size) => {
                 output.extend_from_slice(&buffer[..size]);
-                if output == b"fineshell-remote-forward-ok" {
+                if output == b"zdshell-remote-forward-ok" {
                     target_worker
                         .join()
                         .map_err(|_| "本地测试服务线程异常结束".to_string())??;
@@ -521,23 +521,23 @@ fn forwards_a_live_remote_listener_to_a_local_target() -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_JUMP_* environment variables and stored passwords"]
+#[ignore = "requires ZDSHELL_LIVE_JUMP_* environment variables and stored passwords"]
 fn connects_terminal_and_sftp_through_a_live_jump_host() -> Result<(), String> {
-    let jump_host_id = std::env::var("FINESHELL_LIVE_JUMP_HOST_ID")
-        .map_err(|_| "缺少 FINESHELL_LIVE_JUMP_HOST_ID".to_string())?;
-    let target_host_id = std::env::var("FINESHELL_LIVE_JUMP_TARGET_HOST_ID")
-        .map_err(|_| "缺少 FINESHELL_LIVE_JUMP_TARGET_HOST_ID".to_string())?;
-    let address = std::env::var("FINESHELL_LIVE_JUMP_ADDRESS")
-        .map_err(|_| "缺少 FINESHELL_LIVE_JUMP_ADDRESS".to_string())?;
-    let port = std::env::var("FINESHELL_LIVE_JUMP_PORT")
+    let jump_host_id = std::env::var("ZDSHELL_LIVE_JUMP_HOST_ID")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_JUMP_HOST_ID".to_string())?;
+    let target_host_id = std::env::var("ZDSHELL_LIVE_JUMP_TARGET_HOST_ID")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_JUMP_TARGET_HOST_ID".to_string())?;
+    let address = std::env::var("ZDSHELL_LIVE_JUMP_ADDRESS")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_JUMP_ADDRESS".to_string())?;
+    let port = std::env::var("ZDSHELL_LIVE_JUMP_PORT")
         .unwrap_or_else(|_| "22".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_JUMP_PORT 无效：{error}"))?;
+        .map_err(|error| format!("ZDSHELL_LIVE_JUMP_PORT 无效：{error}"))?;
     let username =
-        std::env::var("FINESHELL_LIVE_JUMP_USERNAME").unwrap_or_else(|_| "root".to_string());
-    let fingerprint = std::env::var("FINESHELL_LIVE_JUMP_FINGERPRINT")
-        .map_err(|_| "缺少 FINESHELL_LIVE_JUMP_FINGERPRINT".to_string())?;
-    let target_address = std::env::var("FINESHELL_LIVE_JUMP_TARGET_ADDRESS")
+        std::env::var("ZDSHELL_LIVE_JUMP_USERNAME").unwrap_or_else(|_| "root".to_string());
+    let fingerprint = std::env::var("ZDSHELL_LIVE_JUMP_FINGERPRINT")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_JUMP_FINGERPRINT".to_string())?;
+    let target_address = std::env::var("ZDSHELL_LIVE_JUMP_TARGET_ADDRESS")
         .unwrap_or_else(|_| "127.0.0.1".to_string());
 
     let config = SshAuthConfig {
@@ -577,13 +577,13 @@ fn connects_terminal_and_sftp_through_a_live_jump_host() -> Result<(), String> {
         .channel_session()
         .map_err(|error| format!("跳板机命令通道创建失败：{error}"))?;
     channel
-        .exec("printf fineshell-jump-ok")
+        .exec("printf zdshell-jump-ok")
         .map_err(|error| format!("跳板机命令执行失败：{error}"))?;
     let mut output = String::new();
     channel
         .read_to_string(&mut output)
         .map_err(|error| format!("跳板机命令输出读取失败：{error}"))?;
-    if output != "fineshell-jump-ok" {
+    if output != "zdshell-jump-ok" {
         return Err(format!("跳板机命令输出无效：{output}"));
     }
     Ok(())
@@ -664,19 +664,19 @@ fn reports_connection_state_and_removes_stopped_sessions() {
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_* environment variables and a test private key"]
+#[ignore = "requires ZDSHELL_LIVE_* environment variables and a test private key"]
 fn connects_with_a_live_private_key() -> Result<(), String> {
-    let address = std::env::var("FINESHELL_LIVE_ADDRESS")
-        .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?;
-    let port = std::env::var("FINESHELL_LIVE_PORT")
+    let address = std::env::var("ZDSHELL_LIVE_ADDRESS")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?;
+    let port = std::env::var("ZDSHELL_LIVE_PORT")
         .unwrap_or_else(|_| "22".to_string())
         .parse::<u16>()
-        .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?;
-    let username = std::env::var("FINESHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
-    let private_key_path = std::env::var("FINESHELL_LIVE_PRIVATE_KEY")
-        .map_err(|_| "缺少 FINESHELL_LIVE_PRIVATE_KEY".to_string())?;
+        .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?;
+    let username = std::env::var("ZDSHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string());
+    let private_key_path = std::env::var("ZDSHELL_LIVE_PRIVATE_KEY")
+        .map_err(|_| "缺少 ZDSHELL_LIVE_PRIVATE_KEY".to_string())?;
     let config = SshAuthConfig {
-        host_id: "fineshell-live-private-key".to_string(),
+        host_id: "zdshell-live-private-key".to_string(),
         address,
         port,
         username,
@@ -684,7 +684,7 @@ fn connects_with_a_live_private_key() -> Result<(), String> {
         private_key_path: Some(private_key_path),
         connect_timeout_seconds: 10,
         keep_alive_interval_seconds: 5,
-        expected_fingerprint: std::env::var("FINESHELL_LIVE_FINGERPRINT").ok(),
+        expected_fingerprint: std::env::var("ZDSHELL_LIVE_FINGERPRINT").ok(),
         proxy: None,
         jump_host: None,
     };
@@ -701,17 +701,17 @@ fn connects_with_a_live_private_key() -> Result<(), String> {
 }
 
 #[test]
-#[ignore = "requires FINESHELL_LIVE_ADDRESS and optional connection settings"]
+#[ignore = "requires ZDSHELL_LIVE_ADDRESS and optional connection settings"]
 fn detects_a_live_unknown_host_before_authentication() -> Result<(), String> {
     let config = SshAuthConfig {
         host_id: "credential-must-not-be-read".to_string(),
-        address: std::env::var("FINESHELL_LIVE_ADDRESS")
-            .map_err(|_| "缺少 FINESHELL_LIVE_ADDRESS".to_string())?,
-        port: std::env::var("FINESHELL_LIVE_PORT")
+        address: std::env::var("ZDSHELL_LIVE_ADDRESS")
+            .map_err(|_| "缺少 ZDSHELL_LIVE_ADDRESS".to_string())?,
+        port: std::env::var("ZDSHELL_LIVE_PORT")
             .unwrap_or_else(|_| "22".to_string())
             .parse::<u16>()
-            .map_err(|error| format!("FINESHELL_LIVE_PORT 无效：{error}"))?,
-        username: std::env::var("FINESHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string()),
+            .map_err(|error| format!("ZDSHELL_LIVE_PORT 无效：{error}"))?,
+        username: std::env::var("ZDSHELL_LIVE_USERNAME").unwrap_or_else(|_| "root".to_string()),
         auth_method: SshAuthMethod::Password,
         private_key_path: None,
         connect_timeout_seconds: 10,

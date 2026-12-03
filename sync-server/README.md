@@ -25,6 +25,8 @@
 
 ### systemd
 
+> 说明：下文出现的 `/opt/fineshell-sync`、`/etc/fineshell-sync`、`/var/lib/fineshell-sync`、`/var/backups/fineshell-sync` 是既有生产部署路径，保留原名以便原地升级，与品牌名称无关。
+
 1. 安装 Node.js 26，确认 `/opt/fineshell-sync/node/bin/node --version` 显示 `v26.x`，同一目录下也应有 `npm`。如果使用系统安装的 Node.js，请用 `command -v node` 和 `command -v npm` 查到实际路径，相应调整下面的命令以及 [systemd 服务单元](deploy/zhandu.service) 的 `ExecStart`。
 2. 从栈渡仓库根目录执行下面的命令。首次安装会从示例创建配置文件，已有配置会保留。
 
@@ -269,7 +271,7 @@ sudo /opt/fineshell-sync/node/bin/node /opt/fineshell-sync/portable-backup.mjs r
 ```powershell
 pwsh -File ./sync-server/deploy/backup-to-windows.ps1 `
   -SshTarget 'your-sync-host' -KnownHosts 'C:\path\known_hosts' `
-  -Destination 'C:\path\FineShellSyncBackups' -RestoreDrill
+  -Destination 'C:\path\ZDSHELLSyncBackups' -RestoreDrill
 ```
 
 `-RestoreDrill` 用 Node.js 26 在内存解密并检查快照，可通过 `-NodePath` 指定 Node.js。默认保留最近 30 天，只有备份成功后才清理旧快照。任务计划程序应使用同一 Windows 用户，恢复也需要该用户的 DPAPI 凭据。
@@ -311,7 +313,7 @@ SQL
 
 ```powershell
 npm ci --prefix sync-server --omit=dev --ignore-scripts
-$syncData = Join-Path $env:LOCALAPPDATA 'FineShellSyncDev'
+$syncData = Join-Path $env:LOCALAPPDATA 'ZDSHELLSyncDev'
 New-Item -ItemType Directory -Force -Path $syncData | Out-Null
 $env:ZDSHELL_SYNC_DATABASE = Join-Path $syncData 'vault.sqlite'
 $env:ZDSHELL_SYNC_PORT = '8787'

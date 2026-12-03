@@ -40,7 +40,7 @@ Windows 中文安装包的文件名以 `ZhanDu_` 开头，主程序为 `ZhanDu.e
 
 ### macOS 安装
 
-Apple Silicon 下载文件名带 `darwin_aarch64` 的 DMG，Intel 下载带 `darwin_x64` 的 DMG。打开映像后，把 `FineShell.app` 拖到「应用程序」，再打开应用。客户端内显示为「栈渡」。
+Apple Silicon 下载文件名带 `darwin_aarch64` 的 DMG，Intel 下载带 `darwin_x64` 的 DMG。打开映像后，把 `ZDshell.app` 拖到「应用程序」，再打开应用。客户端内显示为「栈渡」。
 
 当前 macOS 包使用临时签名，尚未通过 Apple 公证，首次打开可能被 Gatekeeper 阻止。如果确认安装包来自项目的正式发布页且完整性已校验，可以在第一次尝试打开后，到「系统设置 → 隐私与安全性」检查是否有针对此应用的「仍要打开」按钮。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
 
@@ -313,7 +313,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml \
   --all-targets --all-features --locked -- -D warnings
 ```
 
-需要真实服务器的集成测试默认标记为 `ignored`，仅在明确提供 `FINESHELL_LIVE_*` 环境变量时运行。测试可能在远端 `/tmp` 创建临时目录，结束后会自动清理。
+需要真实服务器的集成测试默认标记为 `ignored`，仅在明确提供 `ZDSHELL_LIVE_*` 环境变量时运行。测试可能在远端 `/tmp` 创建临时目录，结束后会自动清理。
 
 Windows 本机目前跑不了 Rust 单元测试：`cargo test --lib` 编译通过，但生成的测试二进制启动即退出（`0xc0000139 STATUS_ENTRYPOINT_NOT_FOUND`），在干净工作区复现同样结果，属于既有环境问题。Rust 测试以 CI 的 Linux 作业和 Clippy 结果为准，Windows 侧只保证 `cargo check --locked` 通过。
 
@@ -321,10 +321,10 @@ Windows 本机目前跑不了 Rust 单元测试：`cargo test --lib` 编译通�
 <summary>运行 SFTP 在线测试</summary>
 
 ```bash
-FINESHELL_LIVE_HOST_ID=<已保存主机 ID> \
-FINESHELL_LIVE_ADDRESS=<主机地址> \
-FINESHELL_LIVE_PORT=<SSH 端口> \
-FINESHELL_LIVE_USERNAME=<用户名> \
+ZDSHELL_LIVE_HOST_ID=<已保存主机 ID> \
+ZDSHELL_LIVE_ADDRESS=<主机地址> \
+ZDSHELL_LIVE_PORT=<SSH 端口> \
+ZDSHELL_LIVE_USERNAME=<用户名> \
 cargo test --manifest-path src-tauri/Cargo.toml --lib \
   sftp::tests::completes_a_live_sftp_round_trip -- --ignored --exact
 ```

@@ -17,8 +17,9 @@ import {
   isEncryptedLocalRecord,
   isLocalDataEncryptionEnabled,
 } from "./local-encryption";
+import { LEGACY_DB_AI } from "./legacy-compat";
 
-const DATABASE_NAME = "fineshell.ai";
+const DATABASE_NAME = LEGACY_DB_AI;
 const DATABASE_VERSION = 1;
 const CONVERSATION_STORE = "conversations";
 

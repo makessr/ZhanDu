@@ -145,7 +145,7 @@ function ConfigurationMaintenance({
     setActing(true);
     try {
       const picked = await pickLocalPath({
-        defaultPath: `fineshell-config-${new Date().toISOString().slice(0, 10)}.json`,
+        defaultPath: `zdshell-config-${new Date().toISOString().slice(0, 10)}.json`,
         extensions: ["json"],
         filterName: `${APP_DISPLAY_NAME}配置`,
         mode: "save",
