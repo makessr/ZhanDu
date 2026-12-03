@@ -12,9 +12,7 @@
 
 ### 工程
 
-- 品牌清理：除兼容层外统一为「栈渡」/`ZDshell`，旧应用标识、云备份与同步格式标记、`fineshell.security` 数据库名等历史值集中到 `legacy_compat` 模块；`productName` 改为 `ZDshell`（Windows 仍覆盖为「栈渡」），安装器继续沿用旧安装身份以支持覆盖升级。
-
-## [0.11.2] - 2026-12-03
+## [0.12.0] - 2026-12-03
 
 ### 新增
 
@@ -22,10 +20,11 @@
 
 ### 优化
 
-- 用户可见文案统一为「栈渡」：配置导入与版本提示、云备份仓库提示、终端日志导出标题、AI 助手提示词。内部标识中的 crate 名与应用标识也改为 zdshell（见「工程」）。
+- 用户可见文案统一为「栈渡」：配置导入与版本提示、云备份仓库提示、终端日志导出标题、AI 助手提示词。
 
 ### 工程
 
+- 品牌清理：除兼容层外统一为「栈渡」/`ZDshell`，旧应用标识、云备份与同步格式标记、IndexedDB/localStorage 键等历史值集中到 `legacy_compat` 模块；`productName` 改为 `ZDshell`（Windows 仍覆盖为「栈渡」），安装器继续沿用旧安装身份以支持覆盖升级。
 - Rust crate 由 `fineshell` 改名为 `zdshell`，构建产物名、日志文件名与发布脚本中的产物路径同步调整。
 - 应用标识由 `com.fineshell.app` 改为 `com.zdshell.app`，系统凭据服务名同步改为 `com.zdshell.app.*`。升级后首次启动会把旧数据目录复制到新目录（旧目录保留，便于回滚），旧凭据在读取时自动迁移。新目录启用后旧版本看不到新数据，回退前请先备份新目录。
 - 同步服务与发布流程的环境变量改用 `ZDSHELL_` 前缀（`ZDSHELL_SYNC_*`、`ZDSHELL_RELEASE_PLATFORMS`、`ZDSHELL_SYNC_HEALTH_URL`、`VITE_ZDSHELL_SYNC_URL`），旧的 `FINESHELL_` 名称继续兼容，已有部署可逐项改名。
