@@ -242,7 +242,7 @@ fn log_directory(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 fn current_log_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let path = log_directory(app)?.join("fineshell.log");
+    let path = log_directory(app)?.join("zdshell.log");
     fs::OpenOptions::new()
         .create(true)
         .append(true)

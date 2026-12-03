@@ -905,6 +905,9 @@ Section Uninstall
     SetShellVarContext current
     RmDir /r "$APPDATA\${BUNDLEID}"
     RmDir /r "$LOCALAPPDATA\${BUNDLEID}"
+    ; 2026-12 内部标识迁移前的旧目录
+    RmDir /r "$APPDATA\com.fineshell.app"
+    RmDir /r "$LOCALAPPDATA\com.fineshell.app"
   ${EndIf}
 
   !ifmacrodef NSIS_HOOK_POSTUNINSTALL

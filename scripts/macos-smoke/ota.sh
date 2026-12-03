@@ -26,7 +26,7 @@ bundle_meta() {
 
 verify_bundle() {
     test "$(bundle_meta CFBundleShortVersionString)" = "$1"
-    test "$(bundle_meta CFBundleIdentifier)" = com.fineshell.app
+    test "$(bundle_meta CFBundleIdentifier)" = com.zdshell.app
     test "$(lipo -archs "$app/Contents/MacOS/$(bundle_meta CFBundleExecutable)")" = "$arch"
     codesign --verify --deep --strict "$app"
 }

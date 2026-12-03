@@ -49,7 +49,7 @@ package="$3"
 expected_arch="$4"
 baseline="$5"
 target="$6"
-profile="$HOME/.local/share/com.fineshell.app"
+profile="$HOME/.local/share/com.zdshell.app"
 session_log="$HOME/xfce.log"
 startxfce4 >"$session_log" 2>&1 &
 session_pid=$!

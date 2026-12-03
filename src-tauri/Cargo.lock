@@ -1905,48 +1905,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
-name = "fineshell"
-version = "0.11.1"
-dependencies = [
- "argon2",
- "aws-credential-types",
- "aws-sdk-s3",
- "aws-smithy-runtime-api",
- "aws-smithy-types",
- "base64 0.23.1",
- "chacha20poly1305",
- "fast-socks5",
- "futures-util",
- "glob",
- "httparse",
- "keyring",
- "log",
- "notify",
- "polling",
- "rand 0.8.8",
- "regex",
- "reqwest",
- "rig-core",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "ssh-key",
- "ssh2",
- "tauri",
- "tauri-build",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-dialog",
- "tauri-plugin-log",
- "tauri-plugin-opener",
- "tauri-plugin-process",
- "tauri-plugin-updater",
- "time",
- "tokio",
- "tokio-socks",
- "vte",
-]
-
-[[package]]
 name = "fixedbitset"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7770,6 +7728,49 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2da34e7164b75d803c3197b86e6cf61b874106fbd472c5082575a8bc5fbd0907"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "zdshell"
+version = "0.11.1"
+dependencies = [
+ "argon2",
+ "aws-credential-types",
+ "aws-sdk-s3",
+ "aws-smithy-runtime-api",
+ "aws-smithy-types",
+ "base64 0.23.1",
+ "chacha20poly1305",
+ "dirs",
+ "fast-socks5",
+ "futures-util",
+ "glob",
+ "httparse",
+ "keyring",
+ "log",
+ "notify",
+ "polling",
+ "rand 0.8.8",
+ "regex",
+ "reqwest",
+ "rig-core",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "ssh-key",
+ "ssh2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-dialog",
+ "tauri-plugin-log",
+ "tauri-plugin-opener",
+ "tauri-plugin-process",
+ "tauri-plugin-updater",
+ "time",
+ "tokio",
+ "tokio-socks",
+ "vte",
 ]
 
 [[package]]
