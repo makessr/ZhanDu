@@ -17,6 +17,7 @@
 ```
 src/                  前端：界面、hooks、AI 对话与风险分类、设置
 src-tauri/src/        Rust 后端：SSH、SFTP、AI 任务、同步、凭据、本地文件
+src-tauri/crates/     独立 crate：备份加密内核 `zd-backup-core` 与 C ABI 插件 `zd-backup-dll`
 protocol/             IPC 契约：contract.json、command-risk.json 及其用例
 sync-server/          可选的主机同步服务（Node.js + SQLite）
 scripts/              发布、清单校验、覆盖率与冒烟脚本
@@ -73,6 +74,15 @@ docs/                 发布流程与截图
 | `local_files.rs`  | 仅允许打开本次会话下载过的本地文件                                    |
 | `config_files.rs` | 受令牌约束的配置文件读写、Ghostty 主题读取                            |
 
+### 备份加密插件
+
+云备份快照的载荷加解密不只留在主程序里，而是拆成独立内核与 Windows 插件：
+
+- `crates/zd-backup-core`：纯字节 API（Argon2id 派生、XChaCha20-Poly1305 包裹主密钥、载荷加解密），不依赖 Tauri、网络或文件系统，单元测试也在这里。
+- `crates/zd-backup-dll`：把内核的载荷加解密包成 C ABI，编译产物是安装目录里的 `zdshell_backup.dll`（版本 1，头文件 `crates/zd-backup-dll/include/zdshell_backup.h`）。所有输入输出都是「指针 + 长度」，返回缓冲由 DLL 分配、必须用 `zdshell_backup_free` 释放；错误码与主程序的中文提示一一对应。
+- 主程序 `cloud_backup/crypto.rs`：Windows 发布构建经 `raw-dylib` 链接直接调用 DLL，并在每次调用前校验 ABI 版本；非 Windows 平台与单元测试静态链接同一个内核，避免测试进程依赖 DLL。
+- 打包：`bun run build:backup-dll` 把 DLL 放到 `src-tauri/binaries/`，由 `tauri.windows.conf.json` 的 `bundle.resources` 映射到安装目录，作为 `zdshell_backup.dll` 与 `ZhanDu.exe` 并列；卸载时随资源一起删除。
+
 ### AI 审批闭环
 
 1. 前端提交审批 → `ai_task_action_approve`。
@@ -92,6 +102,7 @@ docs/                 发布流程与截图
 
 - `bun run check` 依次执行 ESLint、Prettier、单元测试（含覆盖率门槛）与生产构建。
 - Rust 侧 CI 在 Linux 上执行格式化、测试与 Clippy，并在 Windows 与 macOS 上执行 `cargo check --locked`。
+- Windows 打包前 `beforeBuildCommand` 会先跑 `bun run build:backup-dll`，构建 `zdshell_backup.dll` 并放进 `src-tauri/binaries/`；其他平台跳过，安装包只用静态链接版本。
 - 发布由 `release` GitHub Environment 手动或版本变更触发，构建草稿版本、校验资产摘要与更新清单后才能验收。
 - Windows 源码构建需要 Perl（`openssl-src` 使用 vendored OpenSSL）；CI 安装 Strawberry Perl 并通过 `OPENSSL_SRC_PERL` 指定。
 

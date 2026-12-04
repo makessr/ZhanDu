@@ -30,3 +30,4 @@ vendor/
 *.njsproj
 *.sln
 *.sw?
+/src-tauri/binaries
