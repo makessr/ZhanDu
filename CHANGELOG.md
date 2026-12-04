@@ -10,7 +10,11 @@
 
 ### 优化
 
+- Windows 默认安装目录改为 `C:\Program Files\ZDShell`（按用户安装为 `%LOCALAPPDATA%\ZDShell`），界面显示名仍是「栈渡」；已有安装通过注册表记录沿用原目录，不会出现两份安装。
+
 ### 工程
+
+- 安装包附带 `licenses/LICENSE` 与 `docs/README.md`、`docs/CHANGELOG.md`，安装目录不再只有主程序与卸载器，卸载时一并删除。
 
 ## [0.12.0] - 2026-12-03
 
