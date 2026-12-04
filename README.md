@@ -291,6 +291,8 @@ bun run tauri dev
 bun run tauri build
 ```
 
+Windows 上备份信封加解密由 `zdshell_backup.dll` 提供，`bun run tauri dev` 和 `bun run tauri build` 会通过 `beforeBuildCommand` 自动构建并嵌入安装包。直接运行 `cargo check`、`cargo build` 或 `cargo test` 前，需要先执行一次 `bun run build:backup-dll`，否则 Tauri 构建脚本会报 `resource path binaries\zdshell_backup.dll doesn't exist`。
+
 ## 开发与测试
 
 GitHub CI 运行前端构建、同步服务测试以及 Rust 测试和 Clippy。Rust 作业包含格式化检查、Linux 测试与 Clippy，以及 Windows 和 macOS 的 `cargo check --locked` 编译矩阵；另有 `cargo audit`、`npm audit` 与 CodeQL 检查。架构与模块说明见 [ARCHITECTURE.md](ARCHITECTURE.md)，开发约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
