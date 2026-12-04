@@ -1,3 +1,7 @@
+[workspace]
+members = ["crates/zd-backup-core", "crates/zd-backup-dll"]
+resolver = "2"
+
 [package]
 name = "zdshell"
 version = "0.12.1"
@@ -54,6 +58,7 @@ time = { version = "0.3", features = ["formatting"] }
 vte = "0.15.0"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+zd-backup-core = { path = "crates/zd-backup-core" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 ssh2 = { version = "0.9.6", features = ["vendored-openssl"] }

@@ -1,250 +1,234 @@
-use argon2::{Algorithm, Argon2, Params, Version};
-use base64::{engine::general_purpose::STANDARD, Engine as _};
-use chacha20poly1305::{
-    aead::{Aead, KeyInit},
-    XChaCha20Poly1305, XNonce,
-};
-use rand::{rngs::OsRng, RngCore};
+//! 云备份信封密码学的应用侧入口。
+//!
+//! 实际算法在 `zd-backup-core`：非 Windows 平台直接静态链接，Windows 上通过
+//! `zdshell_backup.dll` 的 C ABI 调用（见 `crates/zd-backup-dll`）。单元测试走
+//! 静态链接版本，避免测试进程依赖 DLL。
 
 use super::types::WrappedMasterKey;
+use zd_backup_core as core;
 
-const MASTER_KEY_LEN: usize = 32;
-const SALT_LEN: usize = 16;
-const NONCE_LEN: usize = 24;
+pub(crate) use core::SYNC_PASSWORD_KDF;
 
-pub(crate) fn random_master_key() -> [u8; MASTER_KEY_LEN] {
-    let mut key = [0_u8; MASTER_KEY_LEN];
-    OsRng.fill_bytes(&mut key);
-    key
+fn to_app(wrapped: core::WrappedMasterKey) -> WrappedMasterKey {
+    WrappedMasterKey {
+        algorithm: wrapped.algorithm,
+        kdf: wrapped.kdf,
+        salt: wrapped.salt,
+        nonce: wrapped.nonce,
+        ciphertext: wrapped.ciphertext,
+    }
+}
+
+fn to_core(wrapped: &WrappedMasterKey) -> core::WrappedMasterKey {
+    core::WrappedMasterKey {
+        algorithm: wrapped.algorithm.clone(),
+        kdf: wrapped.kdf.clone(),
+        salt: wrapped.salt.clone(),
+        nonce: wrapped.nonce.clone(),
+        ciphertext: wrapped.ciphertext.clone(),
+    }
+}
+
+pub(crate) fn random_master_key() -> [u8; core::MASTER_KEY_LEN] {
+    core::random_master_key()
 }
 
 pub(crate) fn generate_recovery_key() -> String {
-    let mut bytes = [0_u8; MASTER_KEY_LEN];
-    OsRng.fill_bytes(&mut bytes);
-    let raw = bytes
-        .iter()
-        .map(|byte| format!("{byte:02X}"))
-        .collect::<String>();
-    raw.as_bytes()
-        .chunks(4)
-        .map(|chunk| std::str::from_utf8(chunk).unwrap_or_default())
-        .collect::<Vec<_>>()
-        .join("-")
-}
-
-fn normalize_secret(secret: &str, recovery_key: bool) -> String {
-    if recovery_key {
-        secret
-            .chars()
-            .filter(|character| !character.is_ascii_whitespace() && *character != '-')
-            .collect::<String>()
-            .to_ascii_uppercase()
-    } else {
-        secret.to_string()
-    }
-}
-
-fn derive_key(
-    argon: Argon2<'_>,
-    secret: &str,
-    salt: &[u8],
-) -> Result<[u8; MASTER_KEY_LEN], String> {
-    let mut key = [0_u8; MASTER_KEY_LEN];
-    argon
-        .hash_password_into(secret.as_bytes(), salt, &mut key)
-        .map_err(|error| format!("生成备份加密密钥失败：{error}"))?;
-    Ok(key)
+    core::generate_recovery_key()
 }
 
 pub(crate) fn wrap_master_key(
-    master_key: &[u8; MASTER_KEY_LEN],
+    master_key: &[u8; core::MASTER_KEY_LEN],
     secret: &str,
     recovery_key: bool,
 ) -> Result<WrappedMasterKey, String> {
-    let normalized = normalize_secret(secret, recovery_key);
-    if normalized.len() < 8 {
-        return Err(if recovery_key {
-            "恢复密钥格式无效".to_string()
-        } else {
-            "备份密码至少需要 8 个字符".to_string()
-        });
-    }
-    wrap_with_argon2(master_key, &normalized, "Argon2id", Argon2::default())
-}
-
-pub(crate) const SYNC_PASSWORD_KDF: &str = "Argon2id-sync-password-v1";
-
-fn sync_password_argon2() -> Argon2<'static> {
-    let params = Params::new(65_536, 3, 4, Some(MASTER_KEY_LEN))
-        .expect("fixed sync master password parameters");
-    Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
-}
-
-pub(crate) fn wrap_sync_password(
-    master_key: &[u8; MASTER_KEY_LEN],
-    password: &str,
-) -> Result<WrappedMasterKey, String> {
-    if password.trim().chars().count() < 16 || password.len() > 1024 {
-        return Err("主密码至少需要 16 个字符，最多 1024 字节".into());
-    }
-    wrap_with_argon2(
-        master_key,
-        password,
-        SYNC_PASSWORD_KDF,
-        sync_password_argon2(),
-    )
-}
-
-pub(crate) fn unwrap_sync_password(
-    wrapped: &WrappedMasterKey,
-    password: &str,
-) -> Result<[u8; MASTER_KEY_LEN], String> {
-    if wrapped.kdf != SYNC_PASSWORD_KDF || password.len() > 1024 || password.is_empty() {
-        return Err("主密码或加密格式无效".into());
-    }
-    unwrap_with_argon2(wrapped, password, sync_password_argon2())
-}
-
-fn wrap_with_argon2(
-    master_key: &[u8; MASTER_KEY_LEN],
-    secret: &str,
-    kdf: &str,
-    argon: Argon2<'_>,
-) -> Result<WrappedMasterKey, String> {
-    let mut salt = [0_u8; SALT_LEN];
-    let mut nonce = [0_u8; NONCE_LEN];
-    OsRng.fill_bytes(&mut salt);
-    OsRng.fill_bytes(&mut nonce);
-    let wrap_key = derive_key(argon, secret, &salt)?;
-    let cipher = XChaCha20Poly1305::new((&wrap_key).into());
-    let ciphertext = cipher
-        .encrypt(XNonce::from_slice(&nonce), master_key.as_slice())
-        .map_err(|_| "加密备份主密钥失败".to_string())?;
-    Ok(WrappedMasterKey {
-        algorithm: "XChaCha20-Poly1305".to_string(),
-        kdf: kdf.to_string(),
-        salt: STANDARD.encode(salt),
-        nonce: STANDARD.encode(nonce),
-        ciphertext: STANDARD.encode(ciphertext),
-    })
+    core::wrap_master_key(master_key, secret, recovery_key).map(to_app)
 }
 
 pub(crate) fn unwrap_master_key(
     wrapped: &WrappedMasterKey,
     secret: &str,
     recovery_key: bool,
-) -> Result<[u8; MASTER_KEY_LEN], String> {
-    let normalized = normalize_secret(secret, recovery_key);
-    unwrap_with_argon2(wrapped, &normalized, Argon2::default())
+) -> Result<[u8; core::MASTER_KEY_LEN], String> {
+    core::unwrap_master_key(&to_core(wrapped), secret, recovery_key)
 }
 
-fn unwrap_with_argon2(
+pub(crate) fn wrap_sync_password(
+    master_key: &[u8; core::MASTER_KEY_LEN],
+    password: &str,
+) -> Result<WrappedMasterKey, String> {
+    core::wrap_sync_password(master_key, password).map(to_app)
+}
+
+pub(crate) fn unwrap_sync_password(
     wrapped: &WrappedMasterKey,
-    secret: &str,
-    argon: Argon2<'_>,
-) -> Result<[u8; MASTER_KEY_LEN], String> {
-    let salt = STANDARD
-        .decode(&wrapped.salt)
-        .map_err(|_| "云端仓库的密钥盐值无效".to_string())?;
-    let nonce = STANDARD
-        .decode(&wrapped.nonce)
-        .map_err(|_| "云端仓库的密钥随机数无效".to_string())?;
-    let ciphertext = STANDARD
-        .decode(&wrapped.ciphertext)
-        .map_err(|_| "云端仓库的加密主密钥无效".to_string())?;
-    if nonce.len() != NONCE_LEN {
-        return Err("云端仓库的密钥随机数长度无效".to_string());
+    password: &str,
+) -> Result<[u8; core::MASTER_KEY_LEN], String> {
+    core::unwrap_sync_password(&to_core(wrapped), password)
+}
+
+/// Windows 上由 `zdshell_backup.dll` 提供的 C ABI。
+#[cfg(all(windows, not(test)))]
+mod plugin {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct ZdBuffer {
+        pub ptr: *mut u8,
+        pub len: usize,
     }
-    let wrap_key = derive_key(argon, secret, &salt)?;
-    let cipher = XChaCha20Poly1305::new((&wrap_key).into());
-    let plaintext = cipher
-        .decrypt(XNonce::from_slice(&nonce), ciphertext.as_ref())
-        .map_err(|_| "备份密码或恢复密钥不正确".to_string())?;
-    plaintext
-        .try_into()
-        .map_err(|_| "云端仓库的主密钥长度无效".to_string())
+
+    const ABI_VERSION: u32 = 1;
+
+    const ERR_INVALID_ARGUMENT: i32 = 1;
+    const ERR_KEY_LENGTH: i32 = 2;
+    const ERR_ENCRYPT: i32 = 3;
+    const ERR_DECRYPT: i32 = 4;
+    const ERR_NONCE_LENGTH: i32 = 5;
+    const ERR_PANIC: i32 = 6;
+
+    #[link(name = "zdshell_backup", kind = "raw-dylib")]
+    unsafe extern "C" {
+        fn zdshell_backup_abi_version() -> u32;
+        fn zdshell_backup_encrypt(
+            key: *const u8,
+            key_len: usize,
+            plain: *const u8,
+            plain_len: usize,
+            nonce_out: *mut u8,
+            out: *mut ZdBuffer,
+        ) -> i32;
+        fn zdshell_backup_decrypt(
+            key: *const u8,
+            key_len: usize,
+            nonce: *const u8,
+            nonce_len: usize,
+            ciphertext: *const u8,
+            ciphertext_len: usize,
+            out: *mut ZdBuffer,
+        ) -> i32;
+        fn zdshell_backup_free(buffer: ZdBuffer);
+    }
+
+    fn check_abi() -> Result<(), String> {
+        // SAFETY: 纯函数调用，无指针参数。
+        let version = unsafe { zdshell_backup_abi_version() };
+        if version != ABI_VERSION {
+            return Err(format!(
+                "备份加密插件版本不匹配（需要 {ABI_VERSION}，实际 {version}），请重新安装应用"
+            ));
+        }
+        Ok(())
+    }
+
+    fn map_error(code: i32) -> String {
+        match code {
+            ERR_KEY_LENGTH => "云备份加密引擎的密钥长度无效".to_string(),
+            ERR_ENCRYPT => "加密云备份失败".to_string(),
+            ERR_DECRYPT => "云备份解密失败，请重新解锁仓库".to_string(),
+            ERR_NONCE_LENGTH => "备份随机数长度无效".to_string(),
+            ERR_PANIC => "云备份加密引擎内部错误".to_string(),
+            ERR_INVALID_ARGUMENT => "云备份加密引擎参数无效".to_string(),
+            _ => format!("云备份加密引擎调用失败（错误码 {code}）"),
+        }
+    }
+
+    pub fn encrypt(
+        master_key: &[u8; zd_backup_core::MASTER_KEY_LEN],
+        plaintext: &[u8],
+    ) -> Result<(String, String), String> {
+        check_abi()?;
+        let mut nonce = [0_u8; zd_backup_core::NONCE_LEN];
+        let mut out = ZdBuffer {
+            ptr: std::ptr::null_mut(),
+            len: 0,
+        };
+        // SAFETY: 指针来自 Rust 切片，长度与容量一致；out 是栈上可写结构。
+        let status = unsafe {
+            zdshell_backup_encrypt(
+                master_key.as_ptr(),
+                master_key.len(),
+                plaintext.as_ptr(),
+                plaintext.len(),
+                nonce.as_mut_ptr(),
+                &mut out,
+            )
+        };
+        if status != 0 {
+            return Err(map_error(status));
+        }
+        // SAFETY: 成功时 DLL 保证 out 指向其分配的 len 字节。
+        let ciphertext = unsafe { std::slice::from_raw_parts(out.ptr, out.len) }.to_vec();
+        // SAFETY: 缓冲区来自 DLL，交给 DLL 释放。
+        unsafe { zdshell_backup_free(out) };
+        use base64::{engine::general_purpose::STANDARD, Engine as _};
+        Ok((STANDARD.encode(nonce), STANDARD.encode(ciphertext)))
+    }
+
+    pub fn decrypt(
+        master_key: &[u8; zd_backup_core::MASTER_KEY_LEN],
+        nonce: &str,
+        ciphertext: &str,
+    ) -> Result<Vec<u8>, String> {
+        use base64::{engine::general_purpose::STANDARD, Engine as _};
+        let nonce = STANDARD
+            .decode(nonce)
+            .map_err(|_| "备份随机数无效".to_string())?;
+        let ciphertext = STANDARD
+            .decode(ciphertext)
+            .map_err(|_| "备份密文无效".to_string())?;
+        check_abi()?;
+        let mut out = ZdBuffer {
+            ptr: std::ptr::null_mut(),
+            len: 0,
+        };
+        // SAFETY: 指针来自 Rust 切片，长度与容量一致；out 是栈上可写结构。
+        let status = unsafe {
+            zdshell_backup_decrypt(
+                master_key.as_ptr(),
+                master_key.len(),
+                nonce.as_ptr(),
+                nonce.len(),
+                ciphertext.as_ptr(),
+                ciphertext.len(),
+                &mut out,
+            )
+        };
+        if status != 0 {
+            return Err(map_error(status));
+        }
+        // SAFETY: 成功时 DLL 保证 out 指向其分配的 len 字节。
+        let plaintext = unsafe { std::slice::from_raw_parts(out.ptr, out.len) }.to_vec();
+        // SAFETY: 缓冲区来自 DLL，交给 DLL 释放。
+        unsafe { zdshell_backup_free(out) };
+        Ok(plaintext)
+    }
 }
 
 pub(crate) fn encrypt_payload(
-    master_key: &[u8; MASTER_KEY_LEN],
+    master_key: &[u8; core::MASTER_KEY_LEN],
     plaintext: &[u8],
 ) -> Result<(String, String), String> {
-    let mut nonce = [0_u8; NONCE_LEN];
-    OsRng.fill_bytes(&mut nonce);
-    let cipher = XChaCha20Poly1305::new(master_key.into());
-    let ciphertext = cipher
-        .encrypt(XNonce::from_slice(&nonce), plaintext)
-        .map_err(|_| "加密云备份失败".to_string())?;
-    Ok((STANDARD.encode(nonce), STANDARD.encode(ciphertext)))
+    #[cfg(all(windows, not(test)))]
+    {
+        plugin::encrypt(master_key, plaintext)
+    }
+    #[cfg(any(not(windows), test))]
+    {
+        core::encrypt_payload(master_key, plaintext)
+    }
 }
 
 pub(crate) fn decrypt_payload(
-    master_key: &[u8; MASTER_KEY_LEN],
+    master_key: &[u8; core::MASTER_KEY_LEN],
     nonce: &str,
     ciphertext: &str,
 ) -> Result<Vec<u8>, String> {
-    let nonce = STANDARD
-        .decode(nonce)
-        .map_err(|_| "备份随机数无效".to_string())?;
-    let ciphertext = STANDARD
-        .decode(ciphertext)
-        .map_err(|_| "备份密文无效".to_string())?;
-    if nonce.len() != NONCE_LEN {
-        return Err("备份随机数长度无效".to_string());
+    #[cfg(all(windows, not(test)))]
+    {
+        plugin::decrypt(master_key, nonce, ciphertext)
     }
-    XChaCha20Poly1305::new(master_key.into())
-        .decrypt(XNonce::from_slice(&nonce), ciphertext.as_ref())
-        .map_err(|_| "云备份解密失败，请重新解锁仓库".to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{
-        decrypt_payload, encrypt_payload, generate_recovery_key, random_master_key,
-        unwrap_master_key, unwrap_sync_password, wrap_master_key, wrap_sync_password,
-        SYNC_PASSWORD_KDF,
-    };
-
-    #[test]
-    fn wraps_and_unwraps_master_key_with_password() {
-        let master = random_master_key();
-        let wrapped = wrap_master_key(&master, "a-strong-password", false).unwrap();
-        assert_eq!(
-            unwrap_master_key(&wrapped, "a-strong-password", false).unwrap(),
-            master
-        );
-        assert!(unwrap_master_key(&wrapped, "wrong-password", false).is_err());
-    }
-
-    #[test]
-    fn sync_password_preserves_case_and_spacing_and_has_a_distinct_kdf() {
-        let master = random_master_key();
-        let password = "  坚果 Harbor Beacon 17  ";
-        let wrapped = wrap_sync_password(&master, password).unwrap();
-        assert_eq!(wrapped.kdf, SYNC_PASSWORD_KDF);
-        assert_eq!(unwrap_sync_password(&wrapped, password).unwrap(), master);
-        assert!(unwrap_sync_password(&wrapped, password.trim()).is_err());
-        assert!(wrap_sync_password(&master, "too short").is_err());
-    }
-
-    #[test]
-    fn recovery_key_is_human_grouped_and_normalized() {
-        let master = random_master_key();
-        let recovery_key = generate_recovery_key();
-        let wrapped = wrap_master_key(&master, &recovery_key, true).unwrap();
-        assert_eq!(
-            unwrap_master_key(&wrapped, &recovery_key.to_ascii_lowercase(), true).unwrap(),
-            master
-        );
-    }
-
-    #[test]
-    fn encrypts_and_decrypts_snapshot_payload() {
-        let master = random_master_key();
-        let (nonce, encrypted) = encrypt_payload(&master, b"configuration").unwrap();
-        assert_eq!(
-            decrypt_payload(&master, &nonce, &encrypted).unwrap(),
-            b"configuration"
-        );
+    #[cfg(any(not(windows), test))]
+    {
+        core::decrypt_payload(master_key, nonce, ciphertext)
     }
 }

@@ -4,6 +4,9 @@
   "mainBinaryName": "ZhanDu",
   "bundle": {
     "publisher": "ZhanDu",
+    "resources": {
+      "binaries/zdshell_backup.dll": "zdshell_backup.dll"
+    },
     "windows": {
       "nsis": {
         "installMode": "both",
