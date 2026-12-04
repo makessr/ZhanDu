@@ -7732,7 +7732,7 @@ dependencies = [
 
 [[package]]
 name = "zdshell"
-version = "0.12.0"
+version = "0.12.1"
 dependencies = [
  "argon2",
  "aws-credential-types",
