@@ -8,5 +8,5 @@ license = "Apache-2.0"
 [dependencies]
 argon2 = "0.6.0"
 base64 = "0.23.1"
-chacha20poly1305 = "0.10.1"
+chacha20poly1305 = "0.11.0"
 rand = "0.8.5"
