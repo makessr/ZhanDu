@@ -68,7 +68,7 @@ pub(crate) fn unwrap_sync_password(
 }
 
 /// Windows 上由 `zdshell_backup.dll` 提供的 C ABI。
-#[cfg(all(windows, not(test)))]
+#[cfg(all(windows, not(test), not(feature = "portable-backup-static")))]
 mod plugin {
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -208,11 +208,11 @@ pub(crate) fn encrypt_payload(
     master_key: &[u8; core::MASTER_KEY_LEN],
     plaintext: &[u8],
 ) -> Result<(String, String), String> {
-    #[cfg(all(windows, not(test)))]
+    #[cfg(all(windows, not(test), not(feature = "portable-backup-static")))]
     {
         plugin::encrypt(master_key, plaintext)
     }
-    #[cfg(any(not(windows), test))]
+    #[cfg(any(not(windows), test, feature = "portable-backup-static"))]
     {
         core::encrypt_payload(master_key, plaintext)
     }
@@ -223,11 +223,11 @@ pub(crate) fn decrypt_payload(
     nonce: &str,
     ciphertext: &str,
 ) -> Result<Vec<u8>, String> {
-    #[cfg(all(windows, not(test)))]
+    #[cfg(all(windows, not(test), not(feature = "portable-backup-static")))]
     {
         plugin::decrypt(master_key, nonce, ciphertext)
     }
-    #[cfg(any(not(windows), test))]
+    #[cfg(any(not(windows), test, feature = "portable-backup-static"))]
     {
         core::decrypt_payload(master_key, nonce, ciphertext)
     }

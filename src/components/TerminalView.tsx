@@ -36,7 +36,7 @@ import "@xterm/xterm/css/xterm.css";
 import type { TerminalCommandHistoryRecord, TerminalSession } from "../models";
 import { terminalFontCss, type AppSettings } from "../app-settings";
 import { terminalWallpaperStyle } from "../terminal-appearance";
-import { isSingleTerminalCommand } from "../terminal-command-bar";
+import { ShellPromptNotReadyError, isSingleTerminalCommand } from "../terminal-command-bar";
 import {
   appendInjectedTerminalInput,
   decodeSshOutput,
@@ -90,6 +90,7 @@ interface TerminalViewProps {
 }
 
 type ShellIntegrationMutation = "install" | "uninstall";
+type ShellIntegrationSettlement = "ready" | "disabled" | "unavailable";
 
 const TERMINAL_GRID_INSET_PROPERTY = "--terminal-grid-extra-top";
 
@@ -187,12 +188,16 @@ function TerminalView({
   const shellIntegrationMutationRef = useRef<ShellIntegrationMutation>();
   const shellIntegrationEchoFilterRef = useRef<ShellIntegrationEchoFilter>();
   const shellIntegrationTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const startShellIntegrationMutationRef = useRef<(mutation: ShellIntegrationMutation) => void>(
+  const startShellIntegrationMutationRef = useRef<
+    (
+      mutation: ShellIntegrationMutation,
+      onSettled?: (result: ShellIntegrationSettlement) => void,
+    ) => void
+  >(() => undefined);
+  const settleShellIntegrationMutationRef = useRef<(result: ShellIntegrationSettlement) => void>(
     () => undefined,
   );
-  const settleShellIntegrationMutationRef = useRef<
-    (result: "ready" | "disabled" | "unavailable") => void
-  >(() => undefined);
+  const shellIntegrationSettledCallbackRef = useRef<(result: ShellIntegrationSettlement) => void>();
   const terminalCommandHistoryRef = useRef<TerminalCommandHistoryRecord[]>([]);
   const terminalHistoryWriteRef = useRef<Promise<void>>(Promise.resolve());
   const currentDirectoryRef = useRef("");
@@ -335,6 +340,8 @@ function TerminalView({
 
   settleShellIntegrationMutationRef.current = (result) => {
     const mutation = shellIntegrationMutationRef.current;
+    const onSettled = shellIntegrationSettledCallbackRef.current;
+    shellIntegrationSettledCallbackRef.current = undefined;
     clearShellIntegrationTimeout();
     shellIntegrationMutationRef.current = undefined;
     shellIntegrationEchoFilterRef.current = undefined;
@@ -352,12 +359,15 @@ function TerminalView({
       // usable rather than appearing frozen.
       historyCompletionRef.current?.setPromptReady(true);
     }
+    onSettled?.(result);
   };
 
-  startShellIntegrationMutationRef.current = (mutation) => {
+  startShellIntegrationMutationRef.current = (mutation, onSettled) => {
     if (!isTerminalSessionOperational(session.status) || shellIntegrationMutationRef.current) {
+      onSettled?.("unavailable");
       return;
     }
+    shellIntegrationSettledCallbackRef.current = onSettled;
     historyCompletionRef.current?.setPromptReady(false);
     shellIntegrationMutationRef.current = mutation;
     if (mutation === "install") {
@@ -394,10 +404,13 @@ function TerminalView({
       shellIntegrationStateRef.current = "disabled";
       shellIntegrationMutationRef.current = undefined;
       shellIntegrationEchoFilterRef.current = undefined;
+      const onSettled = shellIntegrationSettledCallbackRef.current;
+      shellIntegrationSettledCallbackRef.current = undefined;
       clearShellIntegrationTimeout();
       inputStateRef.current = { ...EMPTY_TERMINAL_INPUT_STATE };
       historyCompletionRef.current?.setPromptReady(false);
       historyCompletionRef.current?.synchronizeInput("", true);
+      onSettled?.("unavailable");
     }
   }, [session.status]);
 
@@ -622,6 +635,7 @@ function TerminalView({
       clearShellIntegrationTimeout();
       shellIntegrationMutationRef.current = undefined;
       shellIntegrationEchoFilterRef.current = undefined;
+      shellIntegrationSettledCallbackRef.current = undefined;
       unlisten?.();
       unlistenConfiguration?.();
       if (recentOutputTimer) clearTimeout(recentOutputTimer);
@@ -875,12 +889,11 @@ function TerminalView({
       throw new Error("当前会话无法发送这条命令");
     }
     const history = historyCompletionRef.current;
-    if (
-      terminal.buffer.active.type === "alternate" ||
-      shellIntegrationMutationRef.current ||
-      (shellIntegrationStateRef.current === "ready" && !history?.isPromptReady)
-    ) {
+    if (terminal.buffer.active.type === "alternate" || shellIntegrationMutationRef.current) {
       throw new Error("请等待终端回到 Shell 提示符再发送");
+    }
+    if (shellIntegrationStateRef.current === "ready" && !history?.isPromptReady) {
+      throw new ShellPromptNotReadyError();
     }
     if (!inputStateRef.current.reliable || inputStateRef.current.value) {
       throw new Error("请先完成或取消终端里正在编辑的命令");
@@ -896,6 +909,33 @@ function TerminalView({
       history?.setPromptReady(true);
       throw error;
     }
+  }
+
+  async function reattachShellIntegration() {
+    const terminal = terminalRef.current;
+    if (!terminal || !connectedRef.current || !isTerminalSessionOperational(session.status)) {
+      throw new Error("当前会话无法重新接入 Shell");
+    }
+    if (shellIntegrationMutationRef.current) {
+      throw new Error("正在接入当前 Shell，请稍候");
+    }
+    if (terminal.buffer.active.type === "alternate") {
+      throw new Error("请先退出全屏程序，再重新接入当前 Shell");
+    }
+    if (!inputStateRef.current.reliable || inputStateRef.current.value) {
+      throw new Error("请先完成或取消终端里正在编辑的命令");
+    }
+    const history = historyCompletionRef.current;
+    if (shellIntegrationStateRef.current !== "ready" || history?.isPromptReady) return;
+
+    await new Promise<void>((resolve, reject) => {
+      startShellIntegrationMutationRef.current("install", (result) => {
+        if (result === "ready") resolve();
+        else {
+          reject(new Error("当前 Shell 未能重新接入命令输入框，请重新连接或直接在终端中输入命令"));
+        }
+      });
+    });
   }
 
   async function copyTerminalSelection() {
@@ -1008,6 +1048,7 @@ function TerminalView({
           hostId={session.host.id}
           inputRef={commandInputRef}
           onFocusTerminal={() => terminalRef.current?.focus()}
+          onReattachShell={reattachShellIntegration}
           onSubmit={submitCommandBar}
           sessionId={session.id}
           settings={settings}

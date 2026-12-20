@@ -406,8 +406,13 @@
 }
 
 .terminal-command-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
   padding: 6px 8px;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .terminal-view.terminal-wallpaper .terminal-host {

@@ -161,7 +161,7 @@ SFTP 文件名筛选可从文件管理工具栏的搜索按钮打开，只筛选
 
 在「设置 → 终端」可填写以逗号分隔的本机字体名称，调整字号、粗细和行高。背景可选择 PNG、JPEG 或 WebP，设置铺满、完整显示或平铺以及不透明度。图片会压缩后随本机设置保存，原文件移走后仍可使用。保存前可预览效果。
 
-命令输入框显示在当前 SSH 终端下方。回车或点击「发送」将单行命令发到当前分屏，并保留输入框焦点。Tab 补全远程命令或路径，↑ 或 Alt+H 打开该主机在栈渡中的本地命令历史。选中建议只会填入输入框。Ctrl+Shift+L（macOS 可用 Cmd+Shift+L）切换终端和输入框焦点。各项可在终端设置中关闭。
+命令输入框显示在当前 SSH 终端下方。回车或点击「发送」将单行命令发到当前分屏，并保留输入框焦点。Tab 补全远程命令或路径，↑ 或 Alt+H 打开该主机在栈渡中的本地命令历史。选中建议只会填入输入框。通过 `sudo -i`、`su` 等进入新的 Shell 后，若输入框提示等待提示符，可点击「重新接入当前 Shell」，接入完成后会发送输入框中的命令。Ctrl+Shift+L（macOS 可用 Cmd+Shift+L）切换终端和输入框焦点。各项可在终端设置中关闭。
 
 在「设置 → 终端 → 终端主题库」可以搜索主题名称或作者，并预览前景、背景、光标和 16 色 ANSI 色板。主题库离线提供栈渡原有配色及 253 套 [Base24 主题](https://github.com/tinted-theming/schemes/tree/dc265204c014922f11e2cbea72b8fc40aba4f8ee/base24)，也支持跟随界面外观。保存后，已打开的会话会更新配色。[Base24 随附许可](public/licenses/tinted-schemes.txt)
 
@@ -292,6 +292,8 @@ bun run tauri build
 ```
 
 Windows 上备份信封加解密由 `zdshell_backup.dll` 提供，`bun run tauri dev` 和 `bun run tauri build` 会通过 `beforeBuildCommand` 自动构建并嵌入安装包。直接运行 `cargo check`、`cargo build` 或 `cargo test` 前，需要先执行一次 `bun run build:backup-dll`，否则 Tauri 构建脚本会报 `resource path binaries\zdshell_backup.dll doesn't exist`。
+
+如需构建不依赖 `zdshell_backup.dll` 的 Windows 单文件测试版，可执行 `bun run tauri build --target x86_64-pc-windows-msvc --no-bundle --features portable-backup-static -- --locked`。该构建通过 `portable-backup-static` 特性静态链接备份加密内核；正式安装包仍使用独立插件。
 
 ## 开发与测试
 
