@@ -4,6 +4,13 @@ export function isSingleTerminalCommand(command: string): boolean {
   );
 }
 
+export class ShellPromptNotReadyError extends Error {
+  constructor() {
+    super("请等待终端回到 Shell 提示符再发送");
+    this.name = "ShellPromptNotReadyError";
+  }
+}
+
 export function terminalCommandCompletion(line: string) {
   const tokens = [...line.matchAll(/(?:\\[^\r\n]|'[^']*'?|"[^"]*"?|[^\s"'\\])+/g)];
   const last = tokens[tokens.length - 1];

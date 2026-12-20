@@ -4,6 +4,7 @@ import { diagnosticInvoke as invoke } from "../diagnostics";
 import type { SftpListResult, TerminalCommandHistoryRecord } from "../models";
 import type { AppSettings } from "../app-settings";
 import {
+  ShellPromptNotReadyError,
   isSingleTerminalCommand,
   remoteCompletionDirectory,
   shellCompletionWord,
@@ -21,6 +22,7 @@ export default function TerminalCommandBar({
   hostId,
   inputRef,
   onFocusTerminal,
+  onReattachShell,
   onSubmit,
   sessionId,
   settings,
@@ -31,6 +33,7 @@ export default function TerminalCommandBar({
   hostId: string;
   inputRef: RefObject<HTMLInputElement>;
   onFocusTerminal: () => void;
+  onReattachShell: () => Promise<void>;
   onSubmit: (command: string) => Promise<void>;
   sessionId: string;
   settings: AppSettings;
@@ -39,6 +42,7 @@ export default function TerminalCommandBar({
   const [choices, setChoices] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
   const [notice, setNotice] = useState("");
+  const [promptBlocked, setPromptBlocked] = useState(false);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const completionRequest = useRef(0);
@@ -50,6 +54,7 @@ export default function TerminalCommandBar({
       remoteCommands.current = undefined;
       setChoices([]);
       setNotice("");
+      setPromptBlocked(false);
     }
   }, [connected]);
 
@@ -58,6 +63,7 @@ export default function TerminalCommandBar({
     setChoices([]);
     setSelected(0);
     setNotice("");
+    setPromptBlocked(false);
   }
 
   function pasteChoice(value: string) {
@@ -147,6 +153,31 @@ export default function TerminalCommandBar({
     try {
       await onSubmit(draft);
       setDraft("");
+      setPromptBlocked(false);
+    } catch (error) {
+      setNotice(commandErrorMessage(error));
+      setPromptBlocked(error instanceof ShellPromptNotReadyError);
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
+  }
+
+  async function reattachAndSend() {
+    if (!connected || sendingRef.current || !onReattachShell || !isSingleTerminalCommand(draft)) {
+      return;
+    }
+    sendingRef.current = true;
+    inputRef.current?.focus({ preventScroll: true });
+    clearChoices();
+    setSending(true);
+    setNotice("正在重新接入当前 Shell…");
+    try {
+      await onReattachShell();
+      await onSubmit(draft);
+      setDraft("");
+      setNotice("");
+      setPromptBlocked(false);
     } catch (error) {
       setNotice(commandErrorMessage(error));
     } finally {
@@ -238,7 +269,19 @@ export default function TerminalCommandBar({
       )}
       {notice && (
         <div className="terminal-command-notice" role="status">
-          {notice}
+          <span>{notice}</span>
+          {promptBlocked && (
+            <>
+              <span>若已用 sudo -i、su 等进入新 Shell 并停在提示符，可</span>
+              <Button
+                size="mini"
+                disabled={!connected || sending || !isSingleTerminalCommand(draft)}
+                onClick={() => void reattachAndSend()}
+              >
+                重新接入当前 Shell
+              </Button>
+            </>
+          )}
         </div>
       )}
     </div>
